@@ -1,0 +1,1114 @@
+{
+  "version": "3.3.1",
+  "previous_version": "3.3.0",
+  "baseline": "e47dcb7417008772b367942f3e81390fc76c78db",
+  "status": "released",
+  "date": "2026-12-07",
+  "added": [
+    {
+      "id": "DOCS-DOMAIN-FLOW-001",
+      "text": "For complex use cases, consider a business flowchart showing triggers, decisions, branches and outcomes.",
+      "enforcement": "advisory",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#领域文档表达"
+    },
+    {
+      "id": "DOCS-DOMAIN-LIFECYCLE-001",
+      "text": "For complex aggregates or domain objects, consider a state diagram showing the initial state, events, transition conditions, outcomes and applicable terminal states. Supplement omitted conditions and handling of duplicate, late or invalid events with a transition table or prose.",
+      "enforcement": "advisory",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#领域文档表达"
+    },
+    {
+      "id": "DOCS-PROTOCOL-001",
+      "text": "Link `docs/PROTOCOL.md` from `README.md` when the project owns an external or internal interoperability protocol that needs documentation. Link externally owned protocols to their authoritative sources.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#协议声明"
+    },
+    {
+      "id": "DOCS-PROTOCOL-AUTHORITY-001",
+      "text": "In `PROTOCOL.md`, link authoritative machine-readable definitions such as OpenAPI, Proto or JSON Schema and supplement details they do not cover. Maintain the remaining protocol details there, including applicable message formats, encoding, status codes, interaction sequences and version compatibility.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#协议声明"
+    }
+  ],
+  "changed": [
+    {
+      "before": {
+        "id": "DEP-KERNEL-FOUNDATION-001",
+        "text": "Production code in framework-kernel depends only on the JDK; it must not depend on framework-core, other framework modules, Spring, or starters.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "DEP-KERNEL-FOUNDATION-001",
+        "text": "Production code in `framework-kernel` depends only on the JDK.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "dependency-rules.md",
+      "source": "standards/bp_dependencies.md#Module 依赖"
+    },
+    {
+      "before": {
+        "id": "DEP-MANAGED-DEPENDENCY-DECLARATION-001",
+        "text": "dependencyManagement does not automatically introduce dependencies; a module using a library API declares the required dependency directly with scope matching its use.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "DEP-MANAGED-DEPENDENCY-DECLARATION-001",
+        "text": "Modules directly declare dependencies whose APIs they use, with the appropriate scope. A dependency-management entry only manages the declaration.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "dependency-rules.md",
+      "source": "standards/bp_dependencies.md#Scope 与版本"
+    },
+    {
+      "before": {
+        "id": "JAVA-IMPORT-UNUSED-001",
+        "text": "Production and test code must not retain unused type imports or static imports. Check and remove unused imports after creating, changing, or refactoring a Java file; possible future use is not a reason to retain them.",
+        "enforcement": "default",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "JAVA-IMPORT-UNUSED-001",
+        "text": "Remove unused imports and static imports when creating, editing or refactoring production or test Java files.",
+        "enforcement": "default",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "java-language.md",
+      "source": "standards/bp_java.md#Java 语言"
+    },
+    {
+      "before": {
+        "id": "JAVA-BRACES-001",
+        "text": "In both production and test code, always use braces for the bodies of `if`, `else`, `for` (including enhanced for), `while`, and `do-while`, even for a single statement or an empty body; never use a lone semicolon as an empty body. An `else if` chain is allowed, but every conditional branch body must still use braces.",
+        "enforcement": "default",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "JAVA-BRACES-001",
+        "text": "Use braces for production and test bodies of if, else, for (including enhanced for), while and do-while, including single or empty bodies. In an else-if chain each branch body still uses braces.",
+        "enforcement": "default",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "java-language.md",
+      "source": "standards/bp_java.md#Java 语言"
+    },
+    {
+      "before": {
+        "id": "JAVA-PREDICATE-SEMANTICS-001",
+        "text": "Distinguish null-only, non-empty, and non-blank before selecting a predicate; never change semantics to standardize tools. Treat null and empty collections alike only when the scenario allows it.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "JAVA-PREDICATE-SEMANTICS-001",
+        "text": "Preserve the contract when choosing between null, non-empty and non-blank checks. Treat null and empty collections alike only when the contract allows it.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "common-utilities.md",
+      "source": "standards/bp_common_tools.md#基础工具类"
+    },
+    {
+      "before": {
+        "id": "JAVA-UTILITY-SPRING-001",
+        "text": "In modules already depending on Spring, use semantics-matching utilities: StringUtils.hasLength for non-empty strings, hasText for non-blank strings, and CollectionUtils.isEmpty when null and empty collections are equivalent. Use null comparisons or Objects.isNull/Objects.nonNull boolean predicates for null-only decisions; throwing checks follow the validation rules, not NPE-based validation APIs.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "JAVA-UTILITY-SPRING-001",
+        "text": "For modules already using Spring Framework for their own responsibilities, select its boolean utilities by the required semantics.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "common-utilities.md",
+      "source": "standards/bp_common_tools.md#基础工具类"
+    },
+    {
+      "before": {
+        "id": "JAVA-VALIDATION-TECHNICAL-001",
+        "text": "Do not disguise technical failures as domain or application rejections. For general technical checks, Require argument methods such as notNull, notBlank, and satisfies use FrameworkException.illegalArgument in default or string overloads; use Require.state for invalid execution state, whose string overload uses FrameworkException.illegalState. Preserve IllegalArgumentException or IllegalStateException where an existing contract explicitly requires the corresponding JDK type. Use the corresponding technical exception for a specific capability failure.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "JAVA-VALIDATION-TECHNICAL-001",
+        "text": "For generic technical checks with Require, default or string overloads of parameter checks such as notNull, notBlank and satisfies throw FrameworkException.illegalArgument. The string overload of Require.state throws FrameworkException.illegalState for invalid state. Preserve explicitly contracted JDK exception types and use capability-specific technical exceptions where applicable.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "validation.md",
+      "source": "standards/bp_validation.md#显式检查"
+    },
+    {
+      "before": {
+        "id": "JAVA-BUSINESS-CHECK-TOOL-001",
+        "text": "Choose kernel Require business-exception-supplier overloads or explicit business guards according to the business constraint and readability. Never substitute a generic technical exception for the promised business exception. Require.state is for technical state checks, not business rejections.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "JAVA-BUSINESS-CHECK-TOOL-001",
+        "text": "Use a kernel Require business-exception supplier overload or an explicit business guard. Reserve Require.state for technical state checks.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "validation.md",
+      "source": "standards/bp_validation.md#显式检查"
+    },
+    {
+      "before": {
+        "id": "JAVA-VALIDATION-SPRING-BEAN-001",
+        "text": "For method-parameter or return-value validation on a regular Spring Bean such as a Facade or application service, put `@Validated` on the concrete Bean implementation and invoke it through the Spring proxy; the interface declares contract constraints and the implementation enables runtime method validation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "JAVA-VALIDATION-SPRING-BEAN-001",
+        "text": "Enable method validation for regular Spring beans on the concrete class with `@Validated` and call through the Spring proxy. Declare contract constraints under the inheritance rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#Bean Validation"
+    },
+    {
+      "before": {
+        "id": "JAVA-REQUIRE-VALID-PURITY-001",
+        "text": "Require.satisfies predicates must be side-effect-free and depend only on the current value, immutable static final constants, class literals, and immutable values derived solely from the current value. Never capture other variables, parameters, instance fields, or mutable external state. A null value fails without predicate evaluation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "JAVA-REQUIRE-VALID-PURITY-001",
+        "text": "Require.satisfies predicates are side-effect-free and depend only on the current value, immutable static final constants, class literals and immutable values derived solely from that value. Null fails without predicate evaluation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#显式检查"
+    },
+    {
+      "before": {
+        "id": "JAVA-CROSS-VARIABLE-GUARD-001",
+        "text": "Use explicit guards for cross-variable checks or decisions depending on external state; never disguise them as Require.satisfies calls. Classify failures under the common failure-semantics rule.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "JAVA-CROSS-VARIABLE-GUARD-001",
+        "text": "Use explicit guards for cross-variable checks and decisions depending on external state.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#显式检查"
+    },
+    {
+      "before": {
+        "id": "JAVA-NULLSAFE-CALLBACK-CONTRACT-001",
+        "text": "NullSafe.visit requires a non-null consumer and checks it even when the container is null; copy methods allow an omitted consumer. A null container skips visit or becomes an empty copy without invoking the element exception supplier.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "JAVA-NULLSAFE-CALLBACK-CONTRACT-001",
+        "text": "NullSafe.visit checks that the consumer is non-null before visiting a non-null container. Copy methods allow an omitted consumer and normalize a null container to empty.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#显式检查"
+    },
+    {
+      "before": {
+        "id": "ARCH-MODULE-TECH-001",
+        "text": "Concrete persistence, scheduler, and message implementations live in `<service>-infrastructure-persistence-<technology>`, `<service>-infrastructure-scheduler-<technology>`, and `<service>-infrastructure-message-<technology>` modules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ARCH-MODULE-TECH-001",
+        "text": "Use `<service>-infrastructure-persistence-<technology>`, `<service>-infrastructure-scheduler-<technology>` and `<service>-infrastructure-message-<technology>` for concrete persistence, scheduling and messaging implementations respectively. See the persistence reference for persistence implementation responsibilities.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "architecture.md",
+      "source": "standards/bp_layered_service.md#分层结构"
+    },
+    {
+      "before": {
+        "id": "ARCH-MODULE-BOOT-001",
+        "text": "`<service>-boot` starts, configures, and packages the service.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ARCH-MODULE-BOOT-001",
+        "text": "The `<service>-boot` module owns startup, runtime configuration and packaging. Select runtime implementations under the service technology baseline.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "architecture.md",
+      "source": "standards/bp_layered_service.md#分层结构"
+    },
+    {
+      "before": {
+        "id": "ARCH-MODULE-INTEGRATION-TESTS-001",
+        "text": "The standalone `<service>-integration-tests` module verifies collaboration among real implementations from multiple modules, full auto-configuration, and real databases or middleware. Merely referencing another module's interfaces or DTOs does not make a test an integration test; production modules must not depend on this module.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ARCH-MODULE-INTEGRATION-TESTS-001",
+        "text": "The standalone `<service>-integration-tests` module owns integration tests. Production modules may not depend on it. The integration-testing reference defines test classification.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "architecture.md",
+      "source": "standards/bp_layered_service.md#分层结构"
+    },
+    {
+      "before": {
+        "id": "PACKAGE-TECH-001",
+        "text": "A concrete technology module groups packages first by technology stack and then by aggregate, resource, or external service; technology-specific DOs, repositories, conversion mappers, and assembly may share a feature package or its role subpackages, but concrete DOs and technology annotations must not be shared across stacks.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "PACKAGE-TECH-001",
+        "text": "Within technology modules, group by stack and then by aggregate, resource or external service. Keep related DOs, repositories, mappers and assembly together or in role subpackages. Follow persistence data model rules for technology isolation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "architecture.md",
+      "source": "standards/bp_layered_service.md#包结构"
+    },
+    {
+      "before": {
+        "id": "ARCH-SEMANTIC-OWNERSHIP-001",
+        "text": "Determine ownership from authoritative project responsibility/domain documents and business semantics, not names, packages, annotations, or branch counts. Protocol parsing, serialization, connection management, and technical retries that preserve business semantics are adapter behavior. Classify gateway protocol authentication and route execution by their actual semantics rather than automatically moving them into domain/application.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ARCH-SEMANTIC-OWNERSHIP-001",
+        "text": "Use project scope and domain documents and the actual behavior to decide ownership. Protocol parsing, serialization, connection management and technical retries are adapter concerns. Separate Gateway authentication and routing mechanics from business decisions by semantics.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "architecture.md",
+      "source": "standards/bp_layered_service.md#职责内聚与边界检查"
+    },
+    {
+      "before": {
+        "id": "ARCH-DOMAIN-COHESION-001",
+        "text": "Locate where eligibility decisions, business invariants, state transitions, and business decisions actually execute. Keep each rule in its owning domain model or domain service and reuse it across entry points; controllers, filters, listeners, adapters, and application must not maintain independent copies of domain decisions. Distinguish protocol-format validation from domain validity using the validation rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ARCH-DOMAIN-COHESION-001",
+        "text": "Locate the actual implementation of eligibility decisions, invariants, state transitions and other business decisions. Reuse a single implementation in the owning domain model or service across entry points. See validation rules for protocol and domain checks.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "architecture.md",
+      "source": "standards/bp_layered_service.md#职责内聚与边界检查"
+    },
+    {
+      "before": {
+        "id": "INTERFACES-REST-CONTEXT-001",
+        "text": "Each controller business request converges into one ordinary mutable, validation-enabled HTTP request extending ClientRequest. Select the validation mechanism under the validation policy rather than fixing the annotation in the layering policy.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "INTERFACES-REST-CONTEXT-001",
+        "text": "Use one ordinary mutable HTTP request extending `ClientRequest` for controller business input to enable binding and context population. Enable validation under the validation policy.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "infrastructure-interfaces-boot.md",
+      "source": "standards/bp_layered_service.md#层内约定"
+    },
+    {
+      "before": {
+        "id": "SERVICE-CALL-FIXED-MODEL-001",
+        "text": "Use typed payloads for fixed field sets; never use Map merely to save type definitions, reuse a generic request, assemble a few fixed fields, or avoid a mapper.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "SERVICE-CALL-FIXED-MODEL-001",
+        "text": "Apply the typed protocol model rule to fixed fields. Reducing type definitions, reusing a generic request, assembling a few fields or avoiding a mapper does not justify a Map.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "service-calls.md",
+      "source": "standards/bp_service_calls.md#Map 使用边界"
+    },
+    {
+      "before": {
+        "id": "ERROR-CONTEXT-001",
+        "text": "One service project represents one bounded context and owns its BIZ prefixes exclusively. Start with one prefix and register another when a category exhausts its capacity. Existing prefixes and full codes stay valid.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-CONTEXT-001",
+        "text": "One service project represents one bounded context. Start with one exclusive BIZ prefix and register an extension when a category exhausts its capacity. Existing prefixes and full codes remain valid.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "ERROR-DOMAIN-CAPACITY-001",
+        "text": "Allocate individual codes or small ranges in 100–599 according to actual aggregate errors, without overlap within a prefix. Honor existing block reservations and ownership.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-DOMAIN-CAPACITY-001",
+        "text": "Register individual codes or small ranges in 100–599 according to aggregate needs. Apply the uniqueness and expansion rules in this section.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "ERROR-RANGE-001",
+        "text": "Expand into unallocated positions in the same category, including noncontiguous positions. Preserve exclusive ownership of earlier reservations. Register an extension prefix if capacity is exhausted.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-RANGE-001",
+        "text": "Expand into unallocated positions in the same category, allowing noncontiguous positions. Preserve existing block reservations. At prefix exhaustion, follow the prefix registration rule.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "SERVICE-DOMAIN-DOC-003",
+        "text": "Every business service keeps `docs/DOMAIN.md` as the authoritative bounded-context document for domain language, rules, errors, events, and API business semantics.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "SERVICE-DOMAIN-DOC-003",
+        "text": "Every business service provides `docs/DOMAIN.md`.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#必备文档"
+    },
+    {
+      "before": {
+        "id": "DOCS-BASE-FILES-001",
+        "text": "Every project provides root `README.md` and `docs/RESPONSIBILITIES.md`.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-BASE-FILES-001",
+        "text": "Every project provides a root `README.md` and `docs/SCOPE.md`.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#必备文档"
+    },
+    {
+      "before": {
+        "id": "DOCS-AUTH-DOC-001",
+        "text": "The documents required for the project type are a floor, not the full set; key infrastructure capabilities or external dependencies may have separate authoritative documents routed by the project documentation entry, with short names.",
+        "enforcement": "default",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-AUTH-DOC-001",
+        "text": "Key infrastructure capabilities or external dependencies may have separate, briefly named authoritative documents linked from the project entry point.",
+        "enforcement": "default",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#必备文档"
+    },
+    {
+      "before": {
+        "id": "DOCS-README-001",
+        "text": "`README.md` is the project map answering what the project is, how to build, run, and verify it, where modules live, and where to read more; it must not carry responsibility philosophy or domain rules, and capability delivery status stays as a one-line overview linking to `docs/RESPONSIBILITIES.md`.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-README-001",
+        "text": "Use `README.md` for the project overview, available capabilities, module navigation, build/run/verification commands, and links to authoritative documentation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#文档边界"
+    },
+    {
+      "before": {
+        "id": "DOCS-RESPONSIBILITY-SCOPE-001",
+        "text": "`docs/RESPONSIBILITIES.md` defines service boundaries and external commitments: owned/unowned responsibilities, collaboration contracts, guarantees, limitations, and delivery extent. It is the single home for cross-service collaboration contracts. External audiences include services, clients, operations callers, and message consumers, not internal classes or modules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-RESPONSIBILITY-SCOPE-001",
+        "text": "Record service boundaries, collaborators and contracts, and guarantees and limits for services, clients, operations callers and message consumers in `docs/SCOPE.md`.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#文档边界"
+    },
+    {
+      "before": {
+        "id": "DOCS-UNOWNED-OWNER-001",
+        "text": "Each unowned responsibility listed in the responsibility document must identify its owner.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-UNOWNED-OWNER-001",
+        "text": "Identify the owner of each external responsibility listed in `docs/SCOPE.md`.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#文档边界"
+    },
+    {
+      "before": {
+        "id": "DOCS-DOMAIN-001",
+        "text": "`docs/DOMAIN.md` defines the bounded context, ubiquitous language, model identity and relationships, aggregate boundaries, states, invariants, decision order, transitions, use-case intent, preconditions and success/failure outcomes, domain events, and business errors. It must not carry deployment or runtime configuration, delivery status, or other services' responsibilities.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-DOMAIN-001",
+        "text": "Use `docs/DOMAIN.md` for the bounded context, ubiquitous language, model identity and relationships, aggregate boundaries, states and invariants, decision order and transitions, use-case intent, preconditions and outcomes, domain events, business errors and API business semantics.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#文档边界"
+    },
+    {
+      "before": {
+        "id": "DOCS-IMPLEMENTATION-EXCLUSION-001",
+        "text": "Neither `DOMAIN.md` nor `RESPONSIBILITIES.md` is an implementation manual: do not specify language or class/record choices, annotations, base classes, getters/setters, generics or collection implementations, construction mechanisms, implementation method signatures or class call chains, framework usage, assembly, or cache optimizations. Interface definitions necessary for a published protocol remain in their authoritative contract and are not internal implementation details.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-IMPLEMENTATION-EXCLUSION-001",
+        "text": "Route internal implementation details out of `docs/DOMAIN.md` and `docs/SCOPE.md` to the Technical design ownership section and its designated project document.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#文档边界"
+    },
+    {
+      "before": {
+        "id": "DOCS-DOMAIN-LANGUAGE-001",
+        "text": "Express domain semantics in ubiquitous language; business-aligned model names are allowed, but class definitions, implementation signatures, and code call chains must not replace rules. Retain intrinsic concepts, business meaning, security constraints, and failure semantics of technical domains such as authentication, signatures, headers, and quotas.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-DOMAIN-LANGUAGE-001",
+        "text": "Use ubiquitous language and preserve intrinsic concepts such as authentication, signatures, headers and quotas. Class definitions, implementation signatures and call chains cannot stand in for domain rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#领域文档表达"
+    },
+    {
+      "before": {
+        "id": "DOCS-DOMAIN-LOGICAL-BOUNDARY-001",
+        "text": "Domain responsibility boundaries describe ownership of business decisions and the semantic roles of use cases and models, not concrete modules, packages, classes, technical adapters, or component dependencies. Follow the layered-service BP for code layering and dependency conventions.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-DOMAIN-LOGICAL-BOUNDARY-001",
+        "text": "Describe who owns each business decision and the semantic roles of use cases and domain models.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#领域文档表达"
+    },
+    {
+      "before": {
+        "id": "DOCS-DOMAIN-PROTOCOL-SEMANTICS-001",
+        "text": "Keep protocol-related business meaning, security constraints, and failure semantics in the domain document; link to the authoritative protocol contract for message structure, encoding, HTTP mappings, and interoperability. Distinguish domain rejection decisions from externally visible status codes and retry commitments.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-DOMAIN-PROTOCOL-SEMANTICS-001",
+        "text": "Document protocol-related business meaning, security constraints and failure semantics in the domain document. Link the applicable interoperability contract.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#领域文档表达"
+    },
+    {
+      "before": {
+        "id": "DOCS-DOMAIN-CURRENT-001",
+        "text": "Domain prose defines the currently accepted domain design; do not organize rules as this-round changes, current implementation notes, or before/after migration narratives. Implementation progress and historical verification results are not domain-rule text.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-DOMAIN-CURRENT-001",
+        "text": "Document the accepted domain design. Route implementation status, migration history and historical verification to delivery or supporting records.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#领域文档表达"
+    },
+    {
+      "before": {
+        "id": "DOCS-DOMAIN-PORTABILITY-001",
+        "text": "When reviewing domain prose, hold business semantics and external contracts constant and ask whether it survives a language, framework, or storage replacement; move implementation-dependent descriptions out by default. Do not use this check to remove intrinsic technical-domain concepts or protocol semantics.",
+        "enforcement": "default",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-DOMAIN-PORTABILITY-001",
+        "text": "Hold business semantics and external contracts constant during review. Usually move descriptions that change solely with language, framework or storage choices into technical design.",
+        "enforcement": "default",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#领域文档表达"
+    },
+    {
+      "before": {
+        "id": "DOCS-TECHNICAL-DESIGN-001",
+        "text": "Maintain project-specific architecture or technical decisions worth preserving in a separate technical design document routed by README, not by dumping implementation prose into README. Do not require a new document when no lasting project-specific decision needs one.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-TECHNICAL-DESIGN-001",
+        "text": "Document or index lasting project-specific technical designs in `docs/TECH.md` and link it from `README.md`. Cover relevant layer and module responsibilities and dependencies, key data flows, cross-layer calls and technology trade-offs, such as transaction, concurrency and recovery decisions.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#技术设计归属"
+    },
+    {
+      "before": {
+        "id": "DOCS-SHARED-RULE-REFERENCE-001",
+        "text": "Reference the owning BP for shared implementation conventions rather than repeating them in project documents; maintain only genuine project-specific additions, not copied shared rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-SHARED-RULE-REFERENCE-001",
+        "text": "Link the owning BP for shared conventions and maintain project-specific additions in the project documents.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#技术设计归属"
+    },
+    {
+      "before": {
+        "id": "DOCS-AUTHORITY-001",
+        "text": "Maintain each rule, contract table, or flow in one authoritative source. Other documents may summarize and link, but must not copy complete decision tables, flows, or constraints; referring to a shared concept is allowed, duplicate definitions and maintenance are not.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-AUTHORITY-001",
+        "text": "Maintain each rule, contract or flow in one authoritative source. Other documents may summarize and link it.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#权威来源与交付状态"
+    },
+    {
+      "before": {
+        "id": "DOCS-DESIGN-DELIVERY-001",
+        "text": "Separate accepted domain semantics in DOMAIN from implementation, verified extent, and unmet limitations in RESPONSIBILITIES. Missing implementation must not redefine the domain rule, and a valid design must not be claimed as delivered.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-DESIGN-DELIVERY-001",
+        "text": "Record limits of service commitments in `docs/SCOPE.md` and version-specific support in `README.md`.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#权威来源与交付状态"
+    },
+    {
+      "before": {
+        "id": "DOCS-DELIVERY-CURRENT-001",
+        "text": "Keep responsibility delivery sections focused on current capability status, limitations, and necessary verification evidence, not an accumulating development diary. Keep rename histories, constructor changes, per-round test counts, and detailed migrations in commit, release, or verification records and link when needed; historical tests do not prove current-worktree acceptance.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-DELIVERY-CURRENT-001",
+        "text": "Summarize available, preview and partially supported capabilities in `README.md`, identifying the version or environment, verification coverage and evidence links. Track pending work in issues or milestones, history in release records and detailed checks in verification records. Acceptance requires evidence for the state being accepted.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#权威来源与交付状态"
+    },
+    {
+      "before": {
+        "id": "DOCS-RESPONSIBILITY-OUTLINE-001",
+        "text": "Consider organizing RESPONSIBILITIES as responsibility boundaries, collaboration contracts, external guarantees and limitations, then current delivery status, emphasizing data ownership, trust boundaries, and failure responsibility rather than internal class or component lists.",
+        "enforcement": "advisory",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-RESPONSIBILITY-OUTLINE-001",
+        "text": "Consider organizing `docs/SCOPE.md` around responsibility boundaries, collaboration, and external guarantees and limits. Emphasize data ownership, trust boundaries and failure responsibility.",
+        "enforcement": "advisory",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#权威来源与交付状态"
+    },
+    {
+      "before": {
+        "id": "DOCS-CONTRACT-SPLIT-001",
+        "text": "Each side writes its half of a cross-service contract in its own RESPONSIBILITIES and links to the other: the caller owns the cross-service collaboration flow, and the callee owns its endpoint contract and consumption semantics. The flow describes services, collaboration order, exchanged data, and failure responsibility, not internal class call chains or the domain use case's decision rules, which belong to DOMAIN. Never duplicate the same contract table or flow.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "DOCS-CONTRACT-SPLIT-001",
+        "text": "The caller’s `docs/SCOPE.md` owns participants, collaboration order, purpose of exchanged data and failure responsibility. The callee’s `docs/SCOPE.md` owns external guarantees and consumption semantics. Both link the authoritative protocol definitions they use.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#跨服务协作契约"
+    },
+    {
+      "before": {
+        "id": "LOCK-DEFENSE-001",
+        "text": "A distributed lock is never the sole correctness guarantee; handle expiry, pauses, partitions, and duplicate execution and use the independent correctness protection defined by the persistence concurrency rule.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "LOCK-DEFENSE-001",
+        "text": "Design for expiry, process pauses, network partitions and repeated execution. Protected writes require a correctness mechanism independent of the distributed lock.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-lock.md",
+      "source": "standards/bp_lock.md#分布式锁"
+    },
+    {
+      "before": {
+        "id": "MESSAGE-BATCH-001",
+        "text": "An outbox batch contains events from one aggregate and preserves batch sequence; split cross-aggregate events and never promise global ordering.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "MESSAGE-BATCH-001",
+        "text": "Keep each outbox batch within one aggregate and preserve its batch sequence. Separate events from distinct aggregates.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-messaging.md",
+      "source": "standards/bp_messaging.md#事件与发布"
+    },
+    {
+      "before": {
+        "id": "MESSAGE-PARTITION-001",
+        "text": "When aggregate ordering is required, use its stable ID as the partition key; do not use random or mutable keys and do not depend on global ordering.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "MESSAGE-PARTITION-001",
+        "text": "Use a stable aggregate ID as the `PartitionedOperations` key when aggregate ordering is needed. The contract cannot depend on global ordering.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-messaging.md",
+      "source": "standards/bp_messaging.md#事件与发布"
+    },
+    {
+      "before": {
+        "id": "JOB-BOUNDARY-001",
+        "text": "Keep job, message, startup-recovery, and manual triggers as thin entry adapters that delegate to application use cases or shared infrastructure recovery services; trigger adapters contain no domain rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "JOB-BOUNDARY-001",
+        "text": "Trigger entries only parse parameters and adapt the framework. Delegate processing to an application use case or reusable infrastructure recovery service. XXL-JOB scheduler implementation modules contain only trigger adaptation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-compensation",
+      "reference": "business-compensation.md",
+      "source": "standards/bp_compensation.md#业务补偿与兜底"
+    },
+    {
+      "before": {
+        "id": "JOB-CHECKPOINT-001",
+        "text": "Persist a recoverable checkpoint after each committed batch and resume from a recorded committed boundary. If a batch commits before its checkpoint is saved, replay must remain safe without amplifying side effects.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "JOB-CHECKPOINT-001",
+        "text": "Persist a checkpoint after each batch commits. Resume from the latest recorded boundary. A batch committed before its checkpoint was saved must replay without additional side effects.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-compensation",
+      "reference": "business-compensation.md",
+      "source": "standards/bp_compensation.md#业务补偿与兜底"
+    },
+    {
+      "before": {
+        "id": "TEST-PHASE-002",
+        "text": "Select integration tests by purpose. Development and PR checks may exercise the affected integration boundary. Smoke testing verifies critical paths and the deployment environment.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "TEST-PHASE-002",
+        "text": "Use focused integration regressions during development or in PRs. Smoke testing verifies critical paths and the deployment environment.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "test-integration",
+      "reference": "integration-testing.md",
+      "source": "standards/bp_integration.md#集成测试"
+    },
+    {
+      "before": {
+        "id": "TEST-INTEGRATION-PLACEMENT-001",
+        "text": "Put service integration tests in the architecture-defined standalone test module, never in a production module.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "TEST-INTEGRATION-PLACEMENT-001",
+        "text": "Put service integration tests in the architecture-defined standalone test module, outside production modules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "test-integration",
+      "reference": "integration-testing.md",
+      "source": "standards/bp_integration.md#集成测试"
+    },
+    {
+      "before": {
+        "id": "TEST-CONTAINER-PRODUCTION-PARITY-001",
+        "text": "Database, middleware, and similar test images must match the production-agreed distribution source, version, and variant, with an explicit selected image version. Do not substitute latest, arbitrary local tags, or lightweight variants for production-agreed standard images. Handle target architectures under the manifest rule rather than changing image variants.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "TEST-CONTAINER-PRODUCTION-PARITY-001",
+        "text": "Pin the image version and match the production-agreed source, version and variant. Do not substitute latest, arbitrary local tags or mismatched variants.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "test-integration",
+      "reference": "integration-testing.md",
+      "source": "standards/bp_integration.md#集成测试"
+    },
+    {
+      "before": {
+        "id": "TEST-CONTAINER-LOCAL-CACHE-001",
+        "text": "After selecting a production-aligned standard image, prefer reusing the same image already available locally. Pull only when the local cache lacks it, does not satisfy the selected version or target architecture, or an explicit refresh is required. Do not force a fresh pull on every test by default, or change the selected source, version, or variant merely to hit the cache.",
+        "enforcement": "default",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "TEST-CONTAINER-LOCAL-CACHE-001",
+        "text": "Reuse a local image matching the selected source, version, variant and target architecture. Pull when it is missing, incompatible or explicitly due for refresh.",
+        "enforcement": "default",
+        "priority": "topic"
+      },
+      "skill": "test-integration",
+      "reference": "integration-testing.md",
+      "source": "standards/bp_integration.md#集成测试"
+    }
+  ],
+  "retired": [
+    {
+      "id": "ARCH-MODULE-TECH-002",
+      "text": "A persistence implementation module owns that stack's DOs, DO conversion mappers, repositories, and SQL/XML loading, assembly, and verification; physical resource placement follows the project configuration directory rules.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "architecture.md",
+      "source": "standards/bp_layered_service.md#分层结构",
+      "reason": "Consolidate the duplicated requirement under the referenced active rules.",
+      "replacements": [
+        "INFRA-PERSISTENCE-001"
+      ]
+    },
+    {
+      "id": "BOOT-RESPONSIBILITY-001",
+      "text": "Boot owns startup, runtime configuration, and packaging; dependency rules own technology implementation selection.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "infrastructure-interfaces-boot.md",
+      "source": "standards/bp_layered_service.md#层内约定",
+      "reason": "Consolidate the duplicated requirement under the referenced active rules.",
+      "replacements": [
+        "ARCH-MODULE-BOOT-001",
+        "SERVICE-ASSEMBLY-001"
+      ]
+    },
+    {
+      "id": "DATA-INTERFACES-001",
+      "text": "Use ordinary mutable classes for interfaces HTTP requests so JSON binding and Client, Channel, or Device header injection can populate them; they may extend the required Client context type but must not be used as Facade inputs.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "data-carriers.md",
+      "source": "standards/bp_layered_service.md#不可变数据载体",
+      "reason": "Consolidate the duplicated requirement under the referenced active rules.",
+      "replacements": [
+        "INTERFACES-REST-CONTEXT-001",
+        "INTERFACES-FACADE-BOUNDARY-001"
+      ]
+    },
+    {
+      "id": "DOCS-CONTRACT-LINK-001",
+      "text": "Reference the other side's authoritative document by link instead of copying its content.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "project-documentation.md",
+      "source": "standards/bp_docs.md#跨服务协作契约",
+      "reason": "Consolidate the duplicated requirement under the referenced active rules.",
+      "replacements": [
+        "DOCS-AUTHORITY-001",
+        "DOCS-CONTRACT-SPLIT-001"
+      ]
+    },
+    {
+      "id": "COMPENSATION-XXLJOB-BOUNDARY-001",
+      "text": "An XXL-JOB scheduler implementation module provides only the trigger entry and framework adaptation and contains no compensation rule or use-case orchestration.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-compensation",
+      "reference": "business-compensation.md",
+      "source": "standards/bp_compensation.md#XXL-JOB 触发实现",
+      "reason": "Consolidate the duplicated requirement under the referenced active rules.",
+      "replacements": [
+        "JOB-BOUNDARY-001",
+        "ARCH-MODULE-TECH-001"
+      ]
+    }
+  ],
+  "consumer_changes": [
+    {
+      "skill": "develop-service",
+      "classification": "code-conformance-affecting",
+      "affected_area": "Project documentation requirements and editorial consolidation of existing guidance.",
+      "added": [
+        "DOCS-DOMAIN-FLOW-001",
+        "DOCS-DOMAIN-LIFECYCLE-001",
+        "DOCS-PROTOCOL-001",
+        "DOCS-PROTOCOL-AUTHORITY-001"
+      ],
+      "changed": [
+        "DEP-KERNEL-FOUNDATION-001",
+        "DEP-MANAGED-DEPENDENCY-DECLARATION-001",
+        "JAVA-IMPORT-UNUSED-001",
+        "JAVA-BRACES-001",
+        "JAVA-PREDICATE-SEMANTICS-001",
+        "JAVA-UTILITY-SPRING-001",
+        "JAVA-VALIDATION-TECHNICAL-001",
+        "JAVA-BUSINESS-CHECK-TOOL-001",
+        "JAVA-VALIDATION-SPRING-BEAN-001",
+        "JAVA-REQUIRE-VALID-PURITY-001",
+        "JAVA-CROSS-VARIABLE-GUARD-001",
+        "JAVA-NULLSAFE-CALLBACK-CONTRACT-001",
+        "ARCH-MODULE-TECH-001",
+        "ARCH-MODULE-BOOT-001",
+        "ARCH-MODULE-INTEGRATION-TESTS-001",
+        "PACKAGE-TECH-001",
+        "ARCH-SEMANTIC-OWNERSHIP-001",
+        "ARCH-DOMAIN-COHESION-001",
+        "INTERFACES-REST-CONTEXT-001",
+        "SERVICE-CALL-FIXED-MODEL-001",
+        "ERROR-CONTEXT-001",
+        "ERROR-DOMAIN-CAPACITY-001",
+        "ERROR-RANGE-001",
+        "SERVICE-DOMAIN-DOC-003",
+        "DOCS-BASE-FILES-001",
+        "DOCS-AUTH-DOC-001",
+        "DOCS-README-001",
+        "DOCS-RESPONSIBILITY-SCOPE-001",
+        "DOCS-UNOWNED-OWNER-001",
+        "DOCS-DOMAIN-001",
+        "DOCS-IMPLEMENTATION-EXCLUSION-001",
+        "DOCS-DOMAIN-LANGUAGE-001",
+        "DOCS-DOMAIN-LOGICAL-BOUNDARY-001",
+        "DOCS-DOMAIN-PROTOCOL-SEMANTICS-001",
+        "DOCS-DOMAIN-CURRENT-001",
+        "DOCS-DOMAIN-PORTABILITY-001",
+        "DOCS-TECHNICAL-DESIGN-001",
+        "DOCS-SHARED-RULE-REFERENCE-001",
+        "DOCS-AUTHORITY-001",
+        "DOCS-DESIGN-DELIVERY-001",
+        "DOCS-DELIVERY-CURRENT-001",
+        "DOCS-RESPONSIBILITY-OUTLINE-001",
+        "DOCS-CONTRACT-SPLIT-001"
+      ],
+      "retired": [
+        "ARCH-MODULE-TECH-002",
+        "BOOT-RESPONSIBILITY-001",
+        "DATA-INTERFACES-001",
+        "DOCS-CONTRACT-LINK-001"
+      ],
+      "non_rule_changes": [
+        "Load persistence guidance when changing a persistence implementation module."
+      ]
+    },
+    {
+      "skill": "develop-distributed",
+      "classification": "synchronization-only",
+      "affected_area": "Editorial consolidation of existing guidance.",
+      "added": [],
+      "changed": [
+        "LOCK-DEFENSE-001",
+        "MESSAGE-BATCH-001",
+        "MESSAGE-PARTITION-001"
+      ],
+      "retired": [],
+      "non_rule_changes": []
+    },
+    {
+      "skill": "develop-compensation",
+      "classification": "synchronization-only",
+      "affected_area": "Editorial consolidation of existing guidance.",
+      "added": [],
+      "changed": [
+        "JOB-BOUNDARY-001",
+        "JOB-CHECKPOINT-001"
+      ],
+      "retired": [
+        "COMPENSATION-XXLJOB-BOUNDARY-001"
+      ],
+      "non_rule_changes": []
+    },
+    {
+      "skill": "test-integration",
+      "classification": "synchronization-only",
+      "affected_area": "Editorial consolidation of existing guidance.",
+      "added": [],
+      "changed": [
+        "TEST-PHASE-002",
+        "TEST-INTEGRATION-PLACEMENT-001",
+        "TEST-CONTAINER-PRODUCTION-PARITY-001",
+        "TEST-CONTAINER-LOCAL-CACHE-001"
+      ],
+      "retired": [],
+      "non_rule_changes": []
+    }
+  ],
+  "blueprint_changes": [
+    "develop-service"
+  ],
+  "scope_changes": []
+}

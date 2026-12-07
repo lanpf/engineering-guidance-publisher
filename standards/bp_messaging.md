@@ -9,19 +9,19 @@
 - **强制 · 主题**：outbox 发布信号只能在事务提交后触发。 <!-- MESSAGE-OUTBOX-SIGNAL-001 -->
 - **强制 · 主题**：集成事件是服务间稳定契约，必须包含全局唯一事件 ID、事件类型、聚合类型、聚合 ID 和发生时间。 <!-- MESSAGE-CONTRACT-FIELDS-001 -->
 - **强制 · 主题**：集成事件不得直接序列化领域实体，其类型与领域事件的边界遵循[服务分层最佳实践](bp_layered_service.md#api)。 <!-- MESSAGE-CONTRACT-MODEL-001 -->
-- **强制 · 主题**：同一 outbox 批次只能包含同一聚合的事件，并保持批次序号；跨聚合事件必须拆分，不能宣称跨聚合全局顺序。 <!-- MESSAGE-BATCH-001 -->
+- **强制 · 主题**：同一 outbox 批次只包含单一聚合的事件，并保留批次序号。跨聚合事件分批。 <!-- MESSAGE-BATCH-001 -->
 - **强制 · 主题**：事件契约必须向后兼容演进；新增字段提供兼容默认语义，删除、改名或改变字段含义必须走版本迁移。 <!-- MESSAGE-EVOLUTION-001 -->
 
 ## 分区与顺序
 
-- **强制 · 主题**：需要同一聚合有序时使用稳定的聚合 ID 作为 `PartitionedOperations` 分区键；不得使用随机键或易变属性，也不得依赖全局顺序。 <!-- MESSAGE-PARTITION-001 -->
+- **强制 · 主题**：需要聚合内顺序时，以稳定的聚合 ID 作为 `PartitionedOperations` 分区键。协议不依赖全局顺序。 <!-- MESSAGE-PARTITION-001 -->
 - **强制 · 主题**：destination、分区数、权重和路由算法必须集中配置并在启动时校验；不得在业务代码动态创建未治理的 destination。 <!-- MESSAGE-DESTINATION-CONFIG-001 -->
 - **强制 · 主题**：调整分区数或路由算法前必须评估在途消息和顺序影响，并制定迁移方案。 <!-- MESSAGE-PARTITION-MIGRATION-001 -->
 
 ## 消费与可靠性
 
-- **强制 · 主题**：消费者必须按至少一次投递设计，使用事件 ID 或稳定业务幂等键去重；不得假设 broker、outbox 或 listener 只投递一次。 <!-- MESSAGE-IDEMPOTENCY-001 -->
-- **强制 · 主题**：消费去重的完成记录与本地业务写入必须在同一事务中原子提交；不得先将消息标记为已处理，再独立执行可能失败的业务写入。 <!-- MESSAGE-LOCAL-IDEMPOTENCY-ATOMIC-001 -->
+- **强制 · 主题**：按至少一次投递设计消费，使用事件 ID 或稳定业务幂等键去重。 <!-- MESSAGE-IDEMPOTENCY-001 -->
+- **强制 · 主题**：在同一事务中提交去重完成记录和业务写入。 <!-- MESSAGE-LOCAL-IDEMPOTENCY-ATOMIC-001 -->
 - **强制 · 主题**：消费处理涉及非事务性外部副作用时，必须通过可恢复的幂等协议保证失败重试不会遗漏处理或重复产生副作用。 <!-- MESSAGE-EXTERNAL-IDEMPOTENCY-001 -->
 - **强制 · 主题**：只有业务处理和本地事务成功后才确认消息。 <!-- MESSAGE-ACK-COMMIT-001 -->
 - **强制 · 主题**：消费失败必须按分类执行有界重试和退避。 <!-- MESSAGE-CONSUMER-RETRY-001 -->

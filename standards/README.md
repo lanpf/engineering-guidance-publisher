@@ -33,7 +33,7 @@
 | [bp_resource_naming.md](bp_resource_naming.md) | 资源键、命名空间、Resolver 职责与单次注入边界 |
 | [bp_layered_service.md](bp_layered_service.md) | 规约体系、module 分层、依赖方向、项目级配置、层内约定、不可变数据载体 |
 | [bp_service_calls.md](bp_service_calls.md) | 内部 API 契约复用、内部调用降级契约与外部服务防腐边界 |
-| [bp_docs.md](bp_docs.md) | 必备项目文档集合、README/RESPONSIBILITIES/DOMAIN 边界、跨服务契约书写规则 |
+| [bp_docs.md](bp_docs.md) | README、SCOPE、DOMAIN、PROTOCOL、TECH 的职责，领域流程图与生命周期，跨服务契约归属 |
 | [bp_dependencies.md](bp_dependencies.md) | Maven 依赖、module 边界、版本管理、服务技术基线 |
 | [bp_persistence.md](bp_persistence.md) | 持久化边界、数据模型、并发写与事务、唯一约束异常、查询与性能 |
 | [bp_logging.md](bp_logging.md) | 日志级别、日志内容、链路上下文、敏感数据定义与脱敏 |

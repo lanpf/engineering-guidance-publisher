@@ -6,8 +6,8 @@
 
 - **默认 · 主题**：接口按业务角色、端口或技术契约命名，不使用 `I*`、`*Interface`。 <!-- NAME-INTERFACE-ROLE-001 -->
 - **默认 · 主题**：抽象类使用 `Abstract*`，`Base*` 仅用于框架或共享基础类型。 <!-- NAME-ABSTRACT-BASE-001 -->
-- **默认 · 主题**：实现类不得使用笼统的 `*Impl`，必须按默认角色、技术、适配职责或策略命名。 <!-- NAME-IMPLEMENTATION-001 -->
-- **默认 · 主题**：Spring Boot 自动配置入口类必须统一命名为 `*AutoConfiguration`。除组件扫描的 wiring 类外，其他类型不得以 `Configuration` 结尾，应按实际职责命名。 <!-- NAME-AUTO-CONFIGURATION-001 -->
+- **默认 · 主题**：实现类按默认角色、技术、适配职责或策略命名，避免笼统的 `*Impl`。 <!-- NAME-IMPLEMENTATION-001 -->
+- **默认 · 主题**：Spring Boot 自动配置入口使用 `*AutoConfiguration`。其余类型中，`*Configuration` 仅用于组件扫描的装配类。 <!-- NAME-AUTO-CONFIGURATION-001 -->
 - **默认 · 主题**：组件扫描的 wiring 类使用 `*Configuration` 命名。 <!-- NAME-CONFIGURATION-001 -->
 - **默认 · 主题**：配置属性绑定类使用 `*Properties` 命名。 <!-- NAME-PROPERTIES-001 -->
 - **默认 · 主题**：payload、command output、query view 和 effect 不使用 `*Result`；该名称保留给 `Result<T>`、`PageResult<T>`。 <!-- NAME-RESULT-001 -->
@@ -43,7 +43,7 @@
 - **默认 · 主题**：协议无关 Facade 默认实现位于 `interfaces.facade` 并命名为 `Default*Facade`；必要的技术专属 RPC 适配器使用 `*RpcAdapter`。 <!-- NAME-INTERFACES-001 -->
 - **默认 · 主题**：只有 API payload 在共用返回类型时可以使用 `*ApiResponse`。 <!-- NAME-API-SHARED-RESPONSE-001 -->
 - **默认 · 主题**：只有 application 在共用返回类型时可以使用 `*Response`。 <!-- NAME-APPLICATION-RESPONSE-001 -->
-- **默认 · 主题**：外部服务调用的本地协议模型使用“外部服务名 + 动作或资源 + `RequestPayload`/`ResponsePayload`”命名，例如 `GithubSearchRepositoriesRequestPayload`；不得使用缺少外部服务身份或调用语义的 `RequestPayload`、`CreateRequestPayload` 等名称。 <!-- NAME-REMOTE-PAYLOAD-001 -->
+- **默认 · 主题**：外部协议类型用“外部服务名 + 动作或资源 + `RequestPayload`/`ResponsePayload`”命名，例如 `GithubSearchRepositoriesRequestPayload`。 <!-- NAME-REMOTE-PAYLOAD-001 -->
 - **默认 · 主题**：内部服务调用无法复用被调用方 API 而定义的本地请求类型使用 `*InternalRequest`。 <!-- NAME-INTERNAL-REQUEST-001 -->
 - **默认 · 主题**：mapper 契约按层级职责命名，手写 MapStruct mapper 类型命名为 `*MapStructMapper`。 <!-- NAME-MAPPER-TYPE-001 -->
 - **默认 · 主题**：存在独立转换契约时，手写 MapStruct mapper 默认放在契约包的 mapstruct 子包。单一 mapper 可与所属功能放在同一包。 <!-- NAME-MAPPER-PACKAGE-001 -->
@@ -54,4 +54,4 @@
 - **默认 · 主题**：OpenFeign 客户端使用 `*FeignClient`。 <!-- NAME-CLIENT-001 -->
 - **默认 · 主题**：具体业务场景的资源键处理器以 `*KeyResolver` 结尾。 <!-- NAME-KEY-RESOLVER-SUFFIX-001 -->
 - **强制 · 主题**：具体业务场景的 `*KeyResolver` 必须继承 `AbstractKeyResolver`；运行时职责遵循[资源命名最佳实践](bp_resource_naming.md#资源键与命名空间)。 <!-- NAME-KEY-RESOLVER-BASE-001 -->
-- **默认 · 主题**：包名必须使用小写并表达稳定职责或变化边界；禁止使用 `misc`、`temp`、`other` 等无语义包，也不得把业务类型放入笼统的 `util` 或 `common` 包。包的层级和分组遵循[服务分层最佳实践](bp_layered_service.md#包结构)。 <!-- NAME-PACKAGE-001 -->
+- **默认 · 主题**：包名用小写，体现稳定职责或变化边界。避免 `misc` 等含义宽泛的包名以及把业务类型放进 `util` 或 `common`。分组见[包结构](bp_layered_service.md#包结构)。 <!-- NAME-PACKAGE-001 -->
