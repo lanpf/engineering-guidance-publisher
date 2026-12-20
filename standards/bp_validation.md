@@ -26,7 +26,7 @@
 - **强制 · 基础**：按失败语义分类：违反业务契约为业务失败，程序错误或内部技术不变量被破坏为技术失败；不得按代码位置、变量数量、工具或是否继承 `BaseException` 分类。 <!-- JAVA-EXCEPTION-SEMANTICS-001 -->
 - **强制 · 基础**：通用技术检查使用 `Require` 时，参数检查方法（如 `notNull`、`notBlank`、`satisfies`）的默认或字符串重载抛 `FrameworkException.illegalArgument`，非法状态用 `Require.state` 的字符串重载抛 `FrameworkException.illegalState`。已有 JDK 异常契约沿用原类型，特定能力失败使用对应技术异常。 <!-- JAVA-VALIDATION-TECHNICAL-001 -->
 - **强制 · 主题**：业务契约失败必须抛出携带稳定业务错误码的对应业务异常，不得用通用 `FrameworkException` 加业务文案替代；业务异常基类遵循[异常与消息](#异常与消息)。 <!-- JAVA-VALIDATION-REQUIRE-001 -->
-- **强制 · 基础**：业务检查使用 kernel `Require` 的业务异常供应器重载或显式业务守卫。`Require.state` 专用于技术状态。 <!-- JAVA-BUSINESS-CHECK-TOOL-001 -->
+- **强制 · 基础**：业务检查使用 kernel `Require` 的业务异常供应器重载或显式业务守卫。`Require.state` 专用于技术状态，其异常供应器类型为 `Supplier<? extends FrameworkException>`。 <!-- JAVA-BUSINESS-CHECK-TOOL-001 -->
 - **强制 · 基础**：通用技术防御优先使用 `com.cloud.framework.kernel.validation.Require`；仅当 `Require` 不可用或不能满足约束或异常契约，且 module 已依赖 Spring 时，使用语义匹配的 `org.springframework.util.Assert`。两者都不适用时，使用显式技术守卫；不得手写可用工具已经满足的等价检查。 <!-- JAVA-DEFENSIVE-CHECK-TOOL-001 -->
 - **强制 · 基础**：禁止在生产及测试代码中使用 `org.apache.commons.lang3.Validate`；此禁令不影响 Commons Lang 的其它能力。 <!-- JAVA-VALIDATION-NO-COMMONS-VALIDATE-001 -->
 - **强制 · 基础**：检查工具的依赖准入遵循[依赖管理最佳实践](bp_dependencies.md#scope-与版本)；可以按需直接依赖 `framework-kernel`，不得仅为校验引入 Spring、`framework-core`、starter 或其他工具库。 <!-- JAVA-VALIDATION-003 -->
@@ -75,14 +75,18 @@
 
 ## 异常与消息
 
-异常分类遵循[显式检查](#显式检查)的失败语义规则。
+异常分类遵循[显式检查](#显式检查)的失败语义规则。错误类型及标准消息遵循[服务错误码最佳实践](bp_error_codes.md#错误码)。`framework-kernel` 的 `BaseException` 是密封类，仅允许 `BizException` 和 `TechException` 直接继承。
 业务错误的中文模板及稳定性遵循[服务错误码最佳实践](bp_error_codes.md#错误码)。
 
 - **强制 · 基础**：意外 NPE 须作为程序缺陷定位和修复。统一异常边界可记录诊断并返回系统失败，禁止将其映射为业务拒绝。 <!-- JAVA-NPE-DEFECT-001 -->
 - **强制 · 基础**：`FrameworkError` 等框架通用技术错误的默认消息、工程自行声明的技术诊断消息和 Bean Validation 提示使用英文；第三方原始异常消息不受此语言约束。 <!-- JAVA-EXCEPTION-LANGUAGE-001 -->
 - **强制 · 基础**：调用方以稳定业务错误码判断业务结果，任何异常 message 都不得作为稳定业务协议解析。 <!-- JAVA-EXCEPTION-PROTOCOL-001 -->
 - **强制 · 主题**：在统一边界按来源处理校验失败。外部入参违约返回约定的参数错误。返回值违约、约束声明或校验配置错误按服务端缺陷处理。允许直接生成错误响应，无需先重抛框架异常。 <!-- JAVA-BEAN-VALIDATION-EXCEPTION-001 -->
-- **强制 · 主题**：服务自定义业务异常继承 `com.cloud.framework.kernel.error.BaseException`，不得直接继承 `RuntimeException` 或其他 JDK 异常类。 <!-- JAVA-BUSINESS-EXCEPTION-BASE-001 -->
+- **强制 · 主题**：服务自定义业务异常（如表达业务拒绝的 `DomainException`、`ApplicationException`）必须继承 `BizException`，传入 `BizError` 和可选的异常原因。`getMessage()` 与 `getErrorMessage()` 均返回该业务错误定义的消息。 <!-- JAVA-BUSINESS-EXCEPTION-BASE-001 -->
+- **强制 · 主题**：服务自定义技术异常必须继承 `TechException` 并传入 `TechError`。`FrameworkException` 是框架提供的技术异常。已有 JDK 或第三方异常按既有契约处理，无需统一包装。 <!-- JAVA-TECHNICAL-EXCEPTION-BASE-001 -->
+- **强制 · 主题**：统一异常处理边界按 `BizException` 和 `TechException` 分支识别业务拒绝与技术失败。不得只识别 `FrameworkException` 就将其余 `BaseException` 视为业务拒绝。 <!-- JAVA-EXCEPTION-BOUNDARY-001 -->
+- **强制 · 主题**：将 `BaseException` 转为外部响应时，使用异常保存的 `getErrorCode()` 和对外消息 `getErrorMessage()`。技术异常的对外消息取自 `TechError` 的标准消息；`getMessage()` 可包含内部诊断，仅供受控诊断使用，禁止直接对外返回。 <!-- JAVA-EXCEPTION-RESPONSE-001 -->
+- **默认 · 主题**：将 `BaseException` 转为框架响应时优先使用 `Result.failure(exception)` 或 `PageResult.failure(exception)`，避免手工提取错误码和消息。 <!-- JAVA-EXCEPTION-RESULT-001 -->
 - **强制 · 主题**：表达领域规则或领域有效性的守卫抛出对应领域的 `DomainException`，不得使用 `IllegalArgumentException`、`IllegalStateException` 等通用异常替代；领域内部的程序错误或技术性前置条件仍按技术异常处理。 <!-- JAVA-DOMAIN-GUARD-001 -->
 - **强制 · 主题**：每个领域的 `DomainException` 必须提供 `invalidEntityId()` 静态工厂方法，用于领域实体 ID 有效性校验失败；对应 `DOMAIN_ENTITY_ID_INVALID` 的码位仅由[服务错误码最佳实践](bp_error_codes.md#错误码)定义。 <!-- JAVA-DOMAIN-EXCEPTION-FACTORY-001 -->
 - **强制 · 基础**：异常按契约处理、转换或继续传播，不得静默吞掉；日志要求遵循[日志与敏感数据最佳实践](bp_logging.md#日志与敏感数据)。 <!-- JAVA-EXCEPTION-003 -->

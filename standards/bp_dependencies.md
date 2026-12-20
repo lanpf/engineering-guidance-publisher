@@ -1,6 +1,6 @@
 # 依赖管理最佳实践
 
-本文定义 Maven 依赖、module 边界、版本管理和服务技术装配约束。
+本文定义 Maven 依赖、module 边界、版本管理、公共类库发布和服务技术装配约束。
 
 ## Module 依赖
 
@@ -17,10 +17,21 @@
 - **强制 · 基础**：引入新依赖前必须评估维护活跃度、安全性、许可证和依赖成本。 <!-- DEP-ADMISSION-REVIEW-001 -->
 - **强制 · 基础**：实际使用某库 API 的 module 须直接声明该依赖，并选择对应 scope。 <!-- DEP-MANAGED-DEPENDENCY-DECLARATION-001 -->
 - **强制 · 基础**：已有依赖能满足需求时，不得引入功能重叠的库。 <!-- DEP-OVERLAP-001 -->
-- **强制 · 基础**：scope 必须匹配实际用途：编译期必需使用 `compile`，仅测试使用 `test`；只有运行环境确实提供时才使用 `provided`。 <!-- DEP-SCOPE-USAGE-001 -->
+- **强制 · 基础**：scope 必须匹配实际用途：编译及运行均需要且由制品传递的依赖使用 `compile`，仅运行时需要的使用 `runtime`，仅测试使用 `test`。只有运行环境或使用方按明确契约提供时才使用 `provided`。 <!-- DEP-SCOPE-USAGE-001 -->
 - **强制 · 基础**：只有能力确实可选时才声明依赖为 `optional`；不得将其作为 scope 选择的替代。 <!-- DEP-OPTIONAL-001 -->
 - **强制 · 基础**：SNAPSHOT 依赖仅供本地或未发布分支临时使用。发布分支和生产构建使用发布版本。 <!-- DEP-SNAPSHOT-001 -->
 - **强制 · 基础**：三方依赖版本必须通过统一 dependency management 管理，业务和功能 module 不得单独覆盖版本。 <!-- DEP-VERSION-001 -->
+
+## 公共类库与 BOM
+
+本节适用于独立发布的公共类库和配套 BOM。服务父 POM 的模块管理、服务技术版本组合与 boot 装配要求适用于服务工程，不要求公共类库继承服务父 POM 或引入服务运行栈。
+
+- **强制 · 主题**：公共契约模块只依赖表达和实现契约所需的最小类型集。核心抽象不得反向依赖具体适配器、自动装配或最终应用。例如锁执行器依赖 `LockProvider`，Redis 客户端由适配器引入。 <!-- DEP-LIBRARY-BOUNDARY-001 -->
+- **强制 · 主题**：对公共 API 的父类型、签名、泛型及必要注解涉及的外部类型，明确使用方如何获得编译和运行所需的依赖。使用 `provided` 或 `optional` 时，记录适用条件、由谁提供及必要的显式依赖。不得依赖测试类路径或无关 starter 偶然引入的类型。 <!-- DEP-LIBRARY-API-001 -->
+- **强制 · 主题**：提供 BOM 时，新增、移除或调整对外模块须同步核对构建模块清单、实际发布制品和 BOM 管理范围。每个承诺托管的制品均须解析到预期版本。导入 BOM 只管理版本，使用方仍须显式声明所需依赖。 <!-- DEP-BOM-COVERAGE-001 -->
+- **强制 · 主题**：公共 API 依赖、传递性或 BOM 管理范围变化时，使用独立消费工程或等价的隔离类路径验证发布 POM 和制品。仅按接入文档声明依赖，编译调用受影响 API 的最小代码。涉及运行时依赖时执行相应调用，检查缺失类型和意外引入的实现。 <!-- DEP-CONSUMER-VERIFICATION-001 -->
+
+例如，验证 framework 模块版本时，分别导入 `framework-bom` 和 `framework-dependencies`，对受影响的能力模块省略版本号，核对两条接入路径解析的实际版本。不要同时导入两者，以免掩盖某个入口缺失的版本管理。
 
 ## 服务技术基线
 
@@ -39,8 +50,9 @@
 | --- | --- | --- |
 | `framework-kernel` | — | [显式检查](bp_validation.md#显式检查)、[错误码](bp_error_codes.md#错误码) |
 | `framework-core` | — | [请求与响应契约](bp_layered_service.md#api)、[集合处理](bp_validation.md#显式检查) |
+| `framework-audit` | `framework-starter-audit-actuator` | [方法审计](bp_logging.md#方法审计) |
 | `framework-domain` | — | [服务分层最佳实践](bp_layered_service.md#层内约定) |
-| `framework-id` | `framework-starter-id-cosid` | [分布式 ID 最佳实践](bp_ids.md#分布式 ID) |
+| `framework-id` | `framework-starter-id-cosid` | [分布式 ID 最佳实践](bp_ids.md#分布式-id) |
 | `framework-lock` | `framework-starter-lock-redis` | [分布式锁最佳实践](bp_lock.md#分布式锁) |
 | `framework-message` | `framework-starter-message-rabbitmq` | [分布式消息最佳实践](bp_messaging.md#事件与发布) |
 | `framework-persistence` | JPA、MyBatis、MyBatis-Plus starter | [数据持久化最佳实践](bp_persistence.md#持久化边界) |

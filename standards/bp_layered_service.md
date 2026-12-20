@@ -64,6 +64,7 @@
 
 - **强制 · 主题**：根据项目职责与领域文档以及实际语义判断归属。协议解析、序列化、连接管理和纯技术重试属于适配。Gateway 的协议认证与路由按实际语义区分技术执行与业务决策。 <!-- ARCH-SEMANTIC-OWNERSHIP-001 -->
 - **强制 · 主题**：定位资格判定、业务不变量、状态转换和业务决策的实际执行处。规则由所属领域模型或领域服务统一实现，各入口复用。协议格式与领域有效性的检查边界见[校验与异常](bp_validation.md)。 <!-- ARCH-DOMAIN-COHESION-001 -->
+- **强制 · 主题**：domain 的领域拒绝和 application 的用例拒绝使用 `BizException` 分支。各层自定义技术异常使用 `TechException` 分支，包括 infrastructure 的技术机制失败。外部拒绝具有稳定的本地业务语义时，适配器按[错误码归属](bp_error_codes.md#错误码)转换为领域或应用业务异常。interfaces 按[异常与消息](bp_validation.md#异常与消息)转换为协议响应，boot 仅负责装配。 <!-- ARCH-EXCEPTION-BOUNDARY-001 -->
 - **强制 · 主题**：沿用例调用链检查业务步骤、领域能力或端口协调、结果分支和补偿决策，这些由 application 编排。适配器内部 SDK 调用、分页和纯技术重试归适配。独立恢复见[业务补偿](bp_compensation.md)。 <!-- ARCH-ORCHESTRATION-COHESION-001 -->
 - **强制 · 主题**：验证实际执行决策和编排的位置。迁移职责须迁移行为及其验证，仅移动类、改包名或增加转发层不足以证明迁移。 <!-- ARCH-SUBSTANTIVE-LAYERING-001 -->
 - **强制 · 主题**：依赖方向检查必须同时覆盖 POM 中实际声明或继承的依赖与源码中的 import、全限定类型引用、方法签名、继承/实现关系及注入类型；沿相关调用链检查隐式反向依赖。必须按本文“依赖方向”和“层内约定”的允许范围判定，不能仅凭编译成功、没有循环依赖或接口抽象就认定分层正确。 <!-- ARCH-DEPENDENCY-AUDIT-001 -->
@@ -76,6 +77,10 @@
 - **强制 · 主题**：契约可包含 command、query、response、event、enum 和 constants；有限取值放 `api.enums`，固定 header、topic、event type 放 `api.constants`。 <!-- API-CONTENTS-001 -->
 - **强制 · 主题**：Facade 入参必须实现 `Request`，使用状态完整、不可变且与 HTTP 绑定和 Header 回填无关的 API command/query `record`。 <!-- API-FACADE-INPUT-001 -->
 - **强制 · 主题**：Facade 出参使用 `Result<T>` 或分页 `PageResult<T>`；无 payload 使用 `Result<Void>`，非分页集合使用 `Result<List<T>>`。 <!-- API-FACADE-OUTPUT-001 -->
+- **强制 · 主题**：失败响应的 `data` 必须为 `null`。成功的 `PageResult` 将缺失的列表归一为空列表。异常转换遵循[异常与消息](bp_validation.md#异常与消息)。 <!-- API-FACADE-RESULT-001 -->
+
+`Result` 保留原始 payload 引用。`PageResult` 隔离源列表的结构变化，但仍共享元素引用。发布期间所需的数据隔离遵循[集合所有权与防御性复制](bp_java.md#集合所有权与防御性复制)。
+
 - **强制 · 主题**：API 集成事件实现 `IntegrationEvent`；可以由领域事件映射，但不得复用领域事件类型。 <!-- API-EVENT-001 -->
 
 ### domain
@@ -83,6 +88,7 @@
 - **强制 · 主题**：以聚合根为一致性边界组织实体、值对象、领域服务、Repository 契约和领域事件。 <!-- DOMAIN-MODEL-001 -->
 - **强制 · 主题**：聚合根和实体只能通过领域行为改变状态。 <!-- DOMAIN-STATE-CHANGE-001 -->
 - **强制 · 主题**：领域实体的标识必须继承基类 `EntityId`，工程按实际类型提供 `StringEntityId`、`LongEntityId` 等工程级基类，并统一重写 `validate()`，如需额外约束时才再次重写。 <!-- DOMAIN-ENTITY-ID-001 -->
+- **强制 · 主题**：`EntityId` 构造时先调用 `normalize(value)` 并保存返回值，再调用 `validate()` 校验已保存的值。需要规范化时重写 `normalize(value)`。两个方法均不得读取子类尚未初始化的字段。子类追加约束时先调用 `super.validate()`，保留父类校验。 <!-- DOMAIN-ENTITY-ID-CONSTRUCTION-001 -->
 - **强制 · 主题**：值对象不可变。 <!-- DOMAIN-VALUE-IMMUTABILITY-001 -->
 - **强制 · 主题**：领域服务只承载跨聚合或不适合归属单个聚合的领域规则。 <!-- DOMAIN-SERVICE-SCOPE-001 -->
 - **强制 · 主题**：领域服务的 `*Effect` 实现 `DomainEffect`。`events()` 返回本次产生的领域事件，没有事件时返回空集合。 <!-- NAME-DOMAIN-EFFECT-001 -->
@@ -120,10 +126,11 @@ application 的事件发布遵循[分布式消息最佳实践](bp_messaging.md#�
 - **强制 · 主题**：interfaces 提供协议无关 Facade 实现和协议入口，不承载领域规则或用例编排。 <!-- INTERFACES-RESPONSIBILITY-001 -->
 - **强制 · 主题**：Facade 实现负责对象转换、调用 application 和统一响应包装。 <!-- INTERFACES-FACADE-001 -->
 - **强制 · 主题**：controller 只处理路由、绑定和协议上下文，将 HTTP Request 转换为 API command/query 后调用 Facade。 <!-- INTERFACES-REST-001 -->
-- **强制 · 主题**：Client、Channel、Device 等 Header 上下文只在 interfaces 解析；API、application 和 domain 不得依赖 Header 绑定机制。 <!-- INTERFACES-HEADER-CONTEXT-001 -->
-- **强制 · 主题**：controller 业务入参使用一个普通可变的 `ClientRequest` 子类，支持绑定与上下文回填，并按[校验规则](bp_validation.md#Bean-Validation)启用校验。 <!-- INTERFACES-REST-CONTEXT-001 -->
-- **强制 · 主题**：仅在接口确实需要可信渠道或认证会话上下文时，按需实现可组合的 `ChannelContext`、`AuthenticatedSessionContext`。 <!-- INTERFACES-REST-CONTEXT-002 -->
+- **强制 · 主题**：应用、客户端、认证会话等 Header 上下文只在 interfaces 解析；API、application 和 domain 不得依赖 Header 绑定机制。 <!-- INTERFACES-HEADER-CONTEXT-001 -->
+- **强制 · 主题**：controller 业务入参使用一个普通可变的 `AppRequest` 子类，支持绑定与上下文回填，并按[校验规则](bp_validation.md#Bean-Validation)启用校验。 <!-- INTERFACES-REST-CONTEXT-001 -->
+- **强制 · 主题**：按接口需要组合客户端上下文 `ClientContext` 和认证会话上下文 `AuthenticatedSessionContext`。仅需客户端时可继承 `ClientAppRequest`，仅需会话时可继承 `AuthenticatedSessionAppRequest`，两者都需要时可继承 `AuthenticatedSessionClientAppRequest`。 <!-- INTERFACES-REST-CONTEXT-002 -->
 - **强制 · 主题**：不得把业务字段拆成 path/query 参数再附加独立客户端上下文参数。没有业务 body 的接口声明与所需上下文匹配的具体 Request 类型，由统一参数解析器从受保护 Header 构造并校验。 <!-- INTERFACES-REST-CONTEXT-003 -->
+- **强制 · 主题**：网关清除外部声明的可信上下文，按验证结果写入受保护 Header。interfaces 在请求体反序列化后、参数校验前，用受保护 Header 覆盖对应上下文字段。缺失的 Header 也必须将对应字段覆盖为 `null`，不得回退到请求体中的值。业务操作目标使用独立字段，例如用 `targetAppId` 区别于调用方的 `appId`。 <!-- INTERFACES-REST-CONTEXT-004 -->
 
 - **强制 · 主题**：Header 回填并校验后，转换为完整、不可变的 API command/query。Facade 只接收转换后的契约类型。 <!-- INTERFACES-FACADE-BOUNDARY-001 -->
 - **强制 · 主题**：RPC 能直接暴露 Facade 时发布同一个 Facade Bean；只有协议模型、语义、元数据或异常不兼容时增加技术专属 adapter。 <!-- INTERFACES-RPC-001 -->

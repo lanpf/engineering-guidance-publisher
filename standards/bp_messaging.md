@@ -7,10 +7,16 @@
 - **强制 · 主题**：application 只能通过 `IntegrationEventOutbox` 提交集成事件，不得直接依赖 RabbitMQ template 或具体 broker API。 <!-- MESSAGE-OUTBOX-PORT-001 -->
 - **强制 · 主题**：数据状态和 outbox 记录必须在同一本地事务提交，不得使用直接发送替代需要可靠性的 outbox。 <!-- MESSAGE-OUTBOX-TRANSACTION-001 -->
 - **强制 · 主题**：outbox 发布信号只能在事务提交后触发。 <!-- MESSAGE-OUTBOX-SIGNAL-001 -->
-- **强制 · 主题**：集成事件是服务间稳定契约，必须包含全局唯一事件 ID、事件类型、聚合类型、聚合 ID 和发生时间。 <!-- MESSAGE-CONTRACT-FIELDS-001 -->
+- **强制 · 主题**：集成事件的 `eventId`、`eventType`、`aggregateType`、`aggregateId` 必须为非空白字符串，`occurredAt` 必须为非空 `Instant`。事件创建方保证 `eventId` 全局唯一。 <!-- MESSAGE-CONTRACT-FIELDS-001 -->
+- **强制 · 主题**：按 `IntegrationEventHeaders` 的映射将四个身份字段的原值分别写入 `x-event-id`、`x-event-type`、`x-aggregate-type`、`x-aggregate-id`。发生时间 `occurredAt` 仅随事件载荷传输。 <!-- MESSAGE-CONTRACT-HEADERS-001 -->
 - **强制 · 主题**：集成事件不得直接序列化领域实体，其类型与领域事件的边界遵循[服务分层最佳实践](bp_layered_service.md#api)。 <!-- MESSAGE-CONTRACT-MODEL-001 -->
-- **强制 · 主题**：同一 outbox 批次只包含单一聚合的事件，并保留批次序号。跨聚合事件分批。 <!-- MESSAGE-BATCH-001 -->
-- **强制 · 主题**：事件契约必须向后兼容演进；新增字段提供兼容默认语义，删除、改名或改变字段含义必须走版本迁移。 <!-- MESSAGE-EVOLUTION-001 -->
+- **强制 · 主题**：发送或追加 outbox 前校验事件。批次不得为 `null` 或空列表，不得含 `null` 元素。首次发送或写入前必须完成整批校验，任一事件无效时整批不发送、不写入。覆盖默认方法时也须保留校验。无有效方法级联校验时，适配器调用 `IntegrationEventValidator.validate` 或 `validateBatch`。 <!-- MESSAGE-PUBLICATION-VALIDATION-001 -->
+- **强制 · 主题**：`IntegrationEventPublisher.publishAll` 按输入顺序逐条发布。发送抛出异常时停止后续发送并传播异常。已发送的事件不会自动撤回，重试须考虑部分成功及[重复投递](#消费与可靠性)。 <!-- MESSAGE-PUBLISH-BATCH-001 -->
+- **强制 · 主题**：`IntegrationEventOutbox.appendAll` 每批只追加同一聚合的事件。调用方按聚合分批，适配器在写入前核对整批的 `aggregateType` 和 `aggregateId` 均一致，按输入顺序追加并保留批次序号。 <!-- MESSAGE-BATCH-001 -->
+
+`validateBatch` 只检查批次结构和事件必填字段。它不验证全局唯一性或聚合归属。单一聚合限制适用于 outbox 追加，通用批量发布没有此限制。
+
+- **强制 · 主题**：事件契约必须向后兼容演进；新增字段提供兼容默认语义，删除、改名或改变字段含义必须走版本迁移。事件类型默认取类名时，重命名类须显式保留原线上类型或安排版本迁移。收紧校验前须评估存量 outbox 记录、在途及积压消息和历史重放的兼容性。 <!-- MESSAGE-EVOLUTION-001 -->
 
 ## 分区与顺序
 

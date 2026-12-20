@@ -1,0 +1,708 @@
+{
+  "version": "3.3.2",
+  "previous_version": "3.3.1",
+  "baseline": "da1a77ec70f88a3976fd89132179a6158e7ab6e2",
+  "status": "released",
+  "date": "2026-12-20",
+  "added": [
+    {
+      "id": "API-FACADE-RESULT-001",
+      "text": "Failed responses carry null data. Successful `PageResult` normalizes absent lists to empty. `Result` retains the payload reference. `PageResult` isolates list structure but shares elements. Apply the public exception conversion and collection ownership rules.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "api-domain-application.md",
+      "source": "standards/bp_layered_service.md#层内约定"
+    },
+    {
+      "id": "ARCH-EXCEPTION-BOUNDARY-001",
+      "text": "Domain and use-case rejections use `BizException`. Custom technical failures in any layer use `TechException`. Adapters translate external rejections with stable local business meaning to domain or application exceptions. Interfaces convert exceptions to protocol responses. Boot only assembles components.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "architecture.md",
+      "source": "standards/bp_layered_service.md#职责内聚与边界检查"
+    },
+    {
+      "id": "DEP-BOM-COVERAGE-001",
+      "text": "When published modules change, reconcile the build module list, published artifacts and BOM coverage. Each managed artifact must resolve to the expected version. Consumers still declare dependencies explicitly.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "dependency-rules.md",
+      "source": "standards/bp_dependencies.md#公共类库与 BOM"
+    },
+    {
+      "id": "DEP-CONSUMER-VERIFICATION-001",
+      "text": "After changes to API dependencies, transitivity or BOM coverage, verify published POMs and artifacts in an isolated consumer using only documented dependencies. Compile a minimal API call and exercise runtime dependencies where relevant. Check missing types and accidental implementations. Test each BOM entry independently with versionless managed dependencies.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "dependency-rules.md",
+      "source": "standards/bp_dependencies.md#公共类库与 BOM"
+    },
+    {
+      "id": "DEP-LIBRARY-API-001",
+      "text": "Identify how consumers obtain types used by public supertypes, signatures, generics and required annotations at compile time and runtime. Document the conditions, provider and explicit dependencies for provided or optional capabilities. Do not rely on test classpaths or unrelated starters.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "dependency-rules.md",
+      "source": "standards/bp_dependencies.md#公共类库与 BOM"
+    },
+    {
+      "id": "DEP-LIBRARY-BOUNDARY-001",
+      "text": "Keep public contract modules minimal. Core abstractions must not depend on concrete adapters, auto-configuration or the assembled application. Service parent and runtime assembly requirements apply to service projects.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "dependency-rules.md",
+      "source": "standards/bp_dependencies.md#公共类库与 BOM"
+    },
+    {
+      "id": "DOMAIN-ENTITY-ID-CONSTRUCTION-001",
+      "text": "`EntityId` stores `normalize(value)` before calling `validate()`. Override normalize for canonicalization. Neither hook may read uninitialized subclass fields. Call `super.validate()` before adding subclass constraints.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "api-domain-application.md",
+      "source": "standards/bp_layered_service.md#层内约定"
+    },
+    {
+      "id": "ERROR-NATURE-001",
+      "text": "Namespaces identify contract ownership. Never infer business or technical failure from a numeric prefix.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "id": "ERROR-TYPE-001",
+      "text": "Only `BizError` and `TechError` directly extend sealed `BaseError`. Custom error enums implement one branch by failure semantics. Use `BizError` for business rejection and `TechError` for technical failure, including `InfrastructureError` in SERVICE ranges 700–799 and 800–899.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "id": "INTERFACES-REST-CONTEXT-004",
+      "text": "Gateways strip untrusted context claims and set protected headers from verified results. After deserialization and before validation, interfaces overwrite context fields from protected headers, setting missing values to null without body fallback. Keep business targets such as `targetAppId` separate from caller `appId`.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "infrastructure-interfaces-boot.md",
+      "source": "standards/bp_layered_service.md#层内约定"
+    },
+    {
+      "id": "JAVA-EXCEPTION-BOUNDARY-001",
+      "text": "Distinguish `BizException` from `TechException` at the handling boundary. Recognizing `FrameworkException` alone does not make other `BaseException` instances business rejections.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#异常与消息"
+    },
+    {
+      "id": "JAVA-EXCEPTION-RESPONSE-001",
+      "text": "When exposing `BaseException`, use the captured `getErrorCode()` and public `getErrorMessage()`. `TechException` exposes the standard `TechError` message. Never return its diagnostic `getMessage()` directly.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#异常与消息"
+    },
+    {
+      "id": "JAVA-EXCEPTION-RESULT-001",
+      "text": "Prefer `Result.failure(exception)` or `PageResult.failure(exception)` when converting `BaseException` to framework responses.",
+      "enforcement": "default",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#异常与消息"
+    },
+    {
+      "id": "JAVA-TECHNICAL-EXCEPTION-BASE-001",
+      "text": "Custom technical exceptions extend `TechException` with a `TechError`. `FrameworkException` is a technical exception. Only `TechException` and `BizException` directly extend sealed `BaseException`. Preserve established JDK and third-party contracts without blanket wrapping.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#异常与消息"
+    },
+    {
+      "id": "LOCK-CALLBACK-ABSENCE-001",
+      "text": "Use `ThrowingRunnable` for void operations. Normal completion returns true. Express absent business data explicitly, for example with an inner `Optional` for the result and the outer `Optional` for lock acquisition.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-distributed",
+      "reference": "distributed-lock.md",
+      "source": "standards/bp_lock.md#分布式锁"
+    },
+    {
+      "id": "LOCK-CALLBACK-RESULT-001",
+      "text": "A successful `Callable` returns a non-null value wrapped by the executor in `Optional.of(result)`. Null triggers an illegal-state failure. Propagate callback exceptions. Release in finally in both failure cases and never retry executed work as lock contention.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-distributed",
+      "reference": "distributed-lock.md",
+      "source": "standards/bp_lock.md#分布式锁"
+    },
+    {
+      "id": "LOG-AUDIT-FIELDS-001",
+      "text": "For methods requiring per-call audit, create one record at completion with trusted actor, time, resource type, action and outcome. Extract only declared necessary fields and protect sensitive values. Exclude complete requests, responses, internal diagnostics and stack traces.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#方法审计"
+    },
+    {
+      "id": "LOG-AUDIT-OUTCOME-001",
+      "text": "Classify normal returns by contract. With `@Audit`, use `returnFailureWhen` or the adapter default, otherwise treat normal return as success. Apply `onReturnSuccess` or `onReturnFailure` accordingly. On exception record FAILURE, skip return expressions and extract only permitted error details.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#方法审计"
+    },
+    {
+      "id": "LOG-AUDIT-SNAPSHOT-001",
+      "text": "Capture inputs before invocation and outputs on normal return according to outcome. Freeze nested containers and mutable values at extraction time. Use the same pre-call input snapshot for success and failure.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#方法审计"
+    },
+    {
+      "id": "LOG-AUDIT-WRITE-001",
+      "text": "`AuditRecorder.record` returns normally only on confirmation per the writer contract and throws on failure. Handle write failures separately without changing the audited outcome or substituting ordinary logs for audit records.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#方法审计"
+    },
+    {
+      "id": "LOG-EXCEPTION-DIAGNOSTIC-001",
+      "text": "Choose severity by impact. `BizException` alone does not warrant ERROR. `TechException.getMessage()` may contain internal diagnostics. Log only necessary sanitized diagnostics and traces in controlled logs. Follow the public exception response rules.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#异常诊断"
+    },
+    {
+      "id": "LOG-EXCEPTION-STACK-001",
+      "text": "Record necessary full traces at the handling boundary. Translation and propagation layers preserve causes and avoid repeated stack traces.",
+      "enforcement": "default",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#异常诊断"
+    },
+    {
+      "id": "MESSAGE-CONTRACT-HEADERS-001",
+      "text": "Preserve the four original identity values in `x-event-id`, `x-event-type`, `x-aggregate-type` and `x-aggregate-id` using `IntegrationEventHeaders`. Carry `occurredAt` only in the payload.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-distributed",
+      "reference": "distributed-messaging.md",
+      "source": "standards/bp_messaging.md#事件与发布"
+    },
+    {
+      "id": "MESSAGE-PUBLICATION-VALIDATION-001",
+      "text": "Validate before sending or appending to outbox. Reject null or empty batches and null elements. Validate the entire batch before any send or write, including in overrides. Without effective cascaded method validation, adapters call `IntegrationEventValidator.validate` or `validateBatch`.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-distributed",
+      "reference": "distributed-messaging.md",
+      "source": "standards/bp_messaging.md#事件与发布"
+    },
+    {
+      "id": "MESSAGE-PUBLISH-BATCH-001",
+      "text": "`IntegrationEventPublisher.publishAll` sends sequentially in input order. Stop and propagate send exceptions. Earlier sends are not rolled back. Account for partial success and duplicate delivery on retry.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-distributed",
+      "reference": "distributed-messaging.md",
+      "source": "standards/bp_messaging.md#事件与发布"
+    },
+    {
+      "id": "TEST-CONTRACT-BEHAVIOR-001",
+      "text": "For new or changed public contracts, cover affected normal results, boundary inputs and failures close to the implementation. Assert both expected and prohibited side effects. Use integration tests for real wiring or collaboration across module implementations.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "unit-testing.md",
+      "source": "standards/bp_unit_testing.md#公共契约回归"
+    },
+    {
+      "id": "TEST-CONTRACT-STABILITY-001",
+      "text": "Assert stable protocol values such as published error codes against independent literals or published fixtures. Do not derive expectations from the same enum, constant or generator as the actual result.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "unit-testing.md",
+      "source": "standards/bp_unit_testing.md#公共契约回归"
+    },
+    {
+      "id": "TEST-INTEGRATION-BOUNDARY-001",
+      "text": "When correctness depends on wiring, proxy interception, transactions or middleware, exercise the actual affected entry point and implementation. Assert visible results and side effects. Direct target calls or mocks of the adapter under test cannot prove boundary behavior.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "test-integration",
+      "reference": "integration-testing.md",
+      "source": "standards/bp_integration.md#真实适配器与跨模块契约"
+    },
+    {
+      "id": "TEST-INTEGRATION-PARITY-001",
+      "text": "For multiple adapters of one contract, reuse inputs and expectations across affected adapters. Verify protocol-specific behavior separately.",
+      "enforcement": "default",
+      "priority": "topic",
+      "skill": "test-integration",
+      "reference": "integration-testing.md",
+      "source": "standards/bp_integration.md#真实适配器与跨模块契约"
+    }
+  ],
+  "changed": [
+    {
+      "before": {
+        "id": "DEP-SCOPE-USAGE-001",
+        "text": "Choose scope by actual use: compile for compilation requirements, test for tests, and provided only for capabilities genuinely supplied by the runtime.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "DEP-SCOPE-USAGE-001",
+        "text": "Choose Maven scope by use. Use compile for compile-time and runtime dependencies passed to consumers, runtime for runtime-only needs and test for tests. Use provided only when the environment or consumer supplies the dependency by explicit contract.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "dependency-rules.md",
+      "source": "standards/bp_dependencies.md#Scope 与版本"
+    },
+    {
+      "before": {
+        "id": "ERROR-CATEGORY-MAPPING-001",
+        "text": "Within BIZ, choose category, local range, name prefix, and semantics together: shared DomainError 000–099 / DOMAIN_; aggregate DomainError 100–599 / aggregate name; ApplicationError 600–699 / APP_; own-technology InfrastructureError 700–799 / INFRA_TECH_ (persistence, cache, locks, serialization, files, event storage, outbox); external-adapter InfrastructureError 800–899 / INFRA_ACL_; local 900–999 remains unallocated. ACL denotes responsibility, not a required separate module. Aggregate block allocation follows the separate capacity rule.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-CATEGORY-MAPPING-001",
+        "text": "Within SERVICE, choose category, local range, name prefix, and semantics together: shared DomainError 000–099 / DOMAIN_; aggregate DomainError 100–599 / aggregate name; ApplicationError 600–699 / APP_; own-technology InfrastructureError 700–799 / INFRA_TECH_ (persistence, cache, locks, serialization, files, event storage, outbox); external-adapter InfrastructureError 800–899 / INFRA_ACL_; local 900–999 remains unallocated. ACL denotes responsibility, not a required separate module. Aggregate block allocation follows the separate capacity rule.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "ERROR-CONTEXT-001",
+        "text": "One service project represents one bounded context. Start with one exclusive BIZ prefix and register an extension when a category exhausts its capacity. Existing prefixes and full codes remain valid.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-CONTEXT-001",
+        "text": "One service project represents one bounded context. Start with one exclusive SERVICE prefix and register an extension when a category exhausts its capacity. Existing prefixes and full codes remain valid.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "ERROR-DOCUMENTATION-002",
+        "text": "Document all service BIZ prefixes, shared-domain ranges and individual codes or ranges allocated to each aggregate in the authoritative domain document.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-DOCUMENTATION-002",
+        "text": "Document all SERVICE prefixes, shared-domain ranges and individual codes or ranges allocated to each aggregate in the authoritative domain document.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "ERROR-MESSAGE-LANGUAGE-001",
+        "text": "Write stable business-error message templates in Chinese; Jakarta Bean Validation and technical-precondition diagnostics follow the validation-message rule.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-MESSAGE-LANGUAGE-001",
+        "text": "Use Chinese for business messages bound to stable codes. Follow validation and exception language rules for Bean Validation and technical precondition diagnostics.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "ERROR-MESSAGE-TEMPLATE-001",
+        "text": "Bind each service-defined error code to one stable message template; exception call sites must not replace it, concatenate ad hoc text, or supply arbitrary messages. Dynamic context may fill only declared template parameters without changing error meaning. Customizable diagnostics for common framework technical assertion codes are not business message templates; follow the validation rules for their usage boundaries.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-MESSAGE-TEMPLATE-001",
+        "text": "Bind each service-defined code to a stable public message. Supply only declared parameters through a framework-supported parameterized API. Current `BizException` uses the `BizError` message without call-site overrides. Keep technical diagnostics separate.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "ERROR-NAMESPACE-OWNERSHIP-001",
+        "text": "Select ErrorCodeNamespace by ownership of the error contract, not the layer throwing or returning it: FRAMEWORK prefixes 100–199 for framework-defined generic and capability failures; EDGE prefixes 200–299 for ingress errors defined by gateways or service ingress adapters; BIZ prefixes 300–899 for service-defined domain, application, and infrastructure failures.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-NAMESPACE-OWNERSHIP-001",
+        "text": "Select ErrorCodeNamespace by ownership of the error contract, not the layer throwing or returning it: FRAMEWORK prefixes 100–199 for framework-defined generic and capability failures; EDGE prefixes 200–299 for ingress errors defined by gateways or service ingress adapters; SERVICE prefixes 300–899 for service-defined domain, application, and infrastructure failures.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "ERROR-PREFIX-REGISTRY-001",
+        "text": "Within each deployment system, centrally register and allocate numeric prefixes in their namespaces before use. Different services in the same deployment system must not share a BIZ prefix, and no owner may use a prefix allocated to another owner. Multiple error enums under the same owner may share its allocated prefix if they coordinate local-code allocation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "ERROR-PREFIX-REGISTRY-001",
+        "text": "Within each deployment system, centrally register and allocate numeric prefixes in their namespaces before use. Different services in the same deployment system must not share a SERVICE prefix, and no owner may use a prefix allocated to another owner. Multiple error enums under the same owner may share its allocated prefix if they coordinate local-code allocation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "error-codes.md",
+      "source": "standards/bp_error_codes.md#错误码"
+    },
+    {
+      "before": {
+        "id": "INTERFACES-HEADER-CONTEXT-001",
+        "text": "Inject or resolve Client, Channel, Device, and other HTTP header context only in interfaces; API, application, and domain must not depend on the HTTP header binding mechanism.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "INTERFACES-HEADER-CONTEXT-001",
+        "text": "Resolve application, client, authenticated session and other header contexts only in interfaces. API, application and domain must remain independent of header binding.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "infrastructure-interfaces-boot.md",
+      "source": "standards/bp_layered_service.md#层内约定"
+    },
+    {
+      "before": {
+        "id": "INTERFACES-REST-CONTEXT-001",
+        "text": "Use one ordinary mutable HTTP request extending `ClientRequest` for controller business input to enable binding and context population. Enable validation under the validation policy.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "INTERFACES-REST-CONTEXT-001",
+        "text": "Bind controller business input to one mutable `AppRequest` subclass that supports context population. Enable validation per the validation rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "infrastructure-interfaces-boot.md",
+      "source": "standards/bp_layered_service.md#层内约定"
+    },
+    {
+      "before": {
+        "id": "INTERFACES-REST-CONTEXT-002",
+        "text": "Implement the composable `ChannelContext` and `AuthenticatedSessionContext` only when the endpoint really needs trusted channel or authenticated-session context.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "INTERFACES-REST-CONTEXT-002",
+        "text": "Compose `ClientContext` and `AuthenticatedSessionContext` only as needed. Available bases include `ClientAppRequest` for client context, `AuthenticatedSessionAppRequest` for session context and `AuthenticatedSessionClientAppRequest` for both.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "infrastructure-interfaces-boot.md",
+      "source": "standards/bp_layered_service.md#层内约定"
+    },
+    {
+      "before": {
+        "id": "JAVA-BUSINESS-CHECK-TOOL-001",
+        "text": "Use a kernel Require business-exception supplier overload or an explicit business guard. Reserve Require.state for technical state checks.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "JAVA-BUSINESS-CHECK-TOOL-001",
+        "text": "Use a kernel Require business-exception supplier overload or an explicit business guard. `Require.state` is for technical state only and its supplier overload accepts `Supplier<? extends FrameworkException>`.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "validation.md",
+      "source": "standards/bp_validation.md#显式检查"
+    },
+    {
+      "before": {
+        "id": "JAVA-BUSINESS-EXCEPTION-BASE-001",
+        "text": "Service-defined business exceptions extend com.cloud.framework.kernel.error.BaseException, never JDK RuntimeException or other JDK exceptions directly.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "JAVA-BUSINESS-EXCEPTION-BASE-001",
+        "text": "Custom business exceptions such as `DomainException` and `ApplicationException` extend `BizException` with a `BizError` and optional cause. Both `getMessage()` and `getErrorMessage()` return the business error message.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "service-validation.md",
+      "source": "standards/bp_validation.md#异常与消息"
+    },
+    {
+      "before": {
+        "id": "LOCK-KEY-RESOLUTION-001",
+        "text": "`LockExecutor` internally normalizes business segments through `ResourceNameResolver`, including `String.join` and namespace injection; callers pass business segments and never resolve or pre-prefix keys.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "LOCK-KEY-RESOLUTION-001",
+        "text": "Pass only nonblank business segments without namespace prefixes. `LockExecutor` obtains a lock via `LockProvider.obtain` and manages acquisition, callback and release. Provider adapters resolve segments. Redis adapters apply the namespace once via `ResourceNameResolver`.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-lock.md",
+      "source": "standards/bp_lock.md#分布式锁"
+    },
+    {
+      "before": {
+        "id": "LOCK-WAIT-FAILURE-001",
+        "text": "On acquisition failure return an explicit retryable, conflict, or degradation outcome.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "LOCK-WAIT-FAILURE-001",
+        "text": "When acquisition times out or fails to acquire immediately, skip the callback. The `Callable` overload returns `Optional.empty()` and `ThrowingRunnable` returns false. Map this to an explicit retryable, conflict or degradation outcome.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-lock.md",
+      "source": "standards/bp_lock.md#分布式锁"
+    },
+    {
+      "before": {
+        "id": "LOG-SEVERITY-001",
+        "text": "Choose severity by impact and handling: ERROR for failures requiring human intervention such as exhausted retries, unrecoverable or unclassified integrity failures; WARN for noteworthy abnormal contention, recovery, or degradation; INFO for normal idempotency and key business/external-interaction audit points; DEBUG for diagnosis. Exception translation alone does not make a normal idempotent hit WARN.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "LOG-SEVERITY-001",
+        "text": "Choose severity by impact and handling. Use ERROR for failures requiring human intervention, WARN for noteworthy contention, recovery or degradation, INFO for normal idempotent outcomes and key operations, state changes or external interactions, and DEBUG for diagnostics. Exception translation alone does not raise severity.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#日志与敏感数据"
+    },
+    {
+      "before": {
+        "id": "MESSAGE-BATCH-001",
+        "text": "Keep each outbox batch within one aggregate and preserve its batch sequence. Separate events from distinct aggregates.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "MESSAGE-BATCH-001",
+        "text": "Group `IntegrationEventOutbox.appendAll` batches by aggregate. Before writing, adapters check that `aggregateType` and `aggregateId` both match across the batch. Preserve input order and batch sequence. Generic `validateBatch` checks structure and fields only. Generic publishing has no single-aggregate restriction.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-messaging.md",
+      "source": "standards/bp_messaging.md#事件与发布"
+    },
+    {
+      "before": {
+        "id": "MESSAGE-CONTRACT-FIELDS-001",
+        "text": "A stable integration-event contract includes globally unique event ID, event type, aggregate type, aggregate ID, and occurrence time.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "MESSAGE-CONTRACT-FIELDS-001",
+        "text": "Require nonblank `eventId`, `eventType`, `aggregateType` and `aggregateId` strings and a non-null Instant `occurredAt`. The creator ensures globally unique `eventId` values.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-messaging.md",
+      "source": "standards/bp_messaging.md#事件与发布"
+    },
+    {
+      "before": {
+        "id": "MESSAGE-EVOLUTION-001",
+        "text": "Evolve event contracts backward-compatibly; new fields need compatible defaults, while deletion, rename, or semantic changes require a versioned migration.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "MESSAGE-EVOLUTION-001",
+        "text": "Preserve backward compatibility with defaults for additions and versioned migrations for removals, renames or semantic changes. Preserve wire event types on class renames or migrate them explicitly. Assess outbox, in-flight, queued and replayed events before tightening validation.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-messaging.md",
+      "source": "standards/bp_messaging.md#事件与发布"
+    },
+    {
+      "before": {
+        "id": "SENSITIVE-PLAINTEXT-001",
+        "text": "Never emit sensitive data in plain text in message text, parameters, MDC, or exception information.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "SENSITIVE-PLAINTEXT-001",
+        "text": "Keep sensitive plaintext out of all logs, including messages, arguments, MDC, exception messages, stack traces and cause chains.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#日志与敏感数据"
+    }
+  ],
+  "retired": [],
+  "consumer_changes": [
+    {
+      "skill": "develop-service",
+      "classification": "code-conformance-affecting",
+      "affected_area": "Public API, errors, request binding, audit, dependencies and unit tests.",
+      "added": [
+        "API-FACADE-RESULT-001",
+        "ARCH-EXCEPTION-BOUNDARY-001",
+        "DEP-BOM-COVERAGE-001",
+        "DEP-CONSUMER-VERIFICATION-001",
+        "DEP-LIBRARY-API-001",
+        "DEP-LIBRARY-BOUNDARY-001",
+        "DOMAIN-ENTITY-ID-CONSTRUCTION-001",
+        "ERROR-NATURE-001",
+        "ERROR-TYPE-001",
+        "INTERFACES-REST-CONTEXT-004",
+        "JAVA-EXCEPTION-BOUNDARY-001",
+        "JAVA-EXCEPTION-RESPONSE-001",
+        "JAVA-EXCEPTION-RESULT-001",
+        "JAVA-TECHNICAL-EXCEPTION-BASE-001",
+        "LOG-AUDIT-FIELDS-001",
+        "LOG-AUDIT-OUTCOME-001",
+        "LOG-AUDIT-SNAPSHOT-001",
+        "LOG-AUDIT-WRITE-001",
+        "LOG-EXCEPTION-DIAGNOSTIC-001",
+        "LOG-EXCEPTION-STACK-001",
+        "TEST-CONTRACT-BEHAVIOR-001",
+        "TEST-CONTRACT-STABILITY-001"
+      ],
+      "changed": [
+        "DEP-SCOPE-USAGE-001",
+        "ERROR-CATEGORY-MAPPING-001",
+        "ERROR-CONTEXT-001",
+        "ERROR-DOCUMENTATION-002",
+        "ERROR-MESSAGE-LANGUAGE-001",
+        "ERROR-MESSAGE-TEMPLATE-001",
+        "ERROR-NAMESPACE-OWNERSHIP-001",
+        "ERROR-PREFIX-REGISTRY-001",
+        "INTERFACES-HEADER-CONTEXT-001",
+        "INTERFACES-REST-CONTEXT-001",
+        "INTERFACES-REST-CONTEXT-002",
+        "JAVA-BUSINESS-CHECK-TOOL-001",
+        "JAVA-BUSINESS-EXCEPTION-BASE-001",
+        "LOG-SEVERITY-001",
+        "SENSITIVE-PLAINTEXT-001"
+      ],
+      "retired": [],
+      "non_rule_changes": [
+        "Route library, audit and cross-layer exception work to the relevant sections."
+      ]
+    },
+    {
+      "skill": "develop-distributed",
+      "classification": "code-conformance-affecting",
+      "affected_area": "Lock results, event validation and batch publication.",
+      "added": [
+        "LOCK-CALLBACK-ABSENCE-001",
+        "LOCK-CALLBACK-RESULT-001",
+        "MESSAGE-CONTRACT-HEADERS-001",
+        "MESSAGE-PUBLICATION-VALIDATION-001",
+        "MESSAGE-PUBLISH-BATCH-001"
+      ],
+      "changed": [
+        "LOCK-KEY-RESOLUTION-001",
+        "LOCK-WAIT-FAILURE-001",
+        "MESSAGE-BATCH-001",
+        "MESSAGE-CONTRACT-FIELDS-001",
+        "MESSAGE-EVOLUTION-001"
+      ],
+      "retired": [],
+      "non_rule_changes": [
+        "Include adapter reviews, callback handling and event contract changes in reading triggers."
+      ]
+    },
+    {
+      "skill": "test-integration",
+      "classification": "code-conformance-affecting",
+      "affected_area": "Real adapter regressions and parity across implementations.",
+      "added": [
+        "TEST-INTEGRATION-BOUNDARY-001",
+        "TEST-INTEGRATION-PARITY-001"
+      ],
+      "changed": [],
+      "retired": [],
+      "non_rule_changes": [
+        "Load the corresponding service guidance for HTTP, exceptions and auditing."
+      ]
+    }
+  ],
+  "blueprint_changes": [
+    "develop-service",
+    "develop-distributed",
+    "test-integration"
+  ],
+  "scope_changes": []
+}
