@@ -10,7 +10,7 @@
 - **强制 · 主题**：统一注入 `LockExecutor`，通过 `LockContext(waitTime, lockNames)` 执行临界区；业务代码不得直接依赖 Redisson、Spring Integration Redis Lock 或自行操作 Redis 锁命令。 <!-- LOCK-PORT-001 -->
 - **强制 · 主题**：同一竞争资源始终使用相同的稳定且唯一的业务 `lockNames`。 <!-- LOCK-KEY-STABILITY-001 -->
 - **强制 · 主题**：业务只传非空白的业务键段，不预拼命名空间。`LockExecutor` 通过 `LockProvider.obtain` 取得锁对象，负责尝试加锁、执行回调和释放锁。`LockProvider` 适配器负责解析键段，Redis 适配器通过 `ResourceNameResolver` 按[单次注入规则](bp_resource_naming.md#资源键与命名空间)注入命名空间。 <!-- LOCK-KEY-RESOLUTION-001 -->
-- **强制 · 主题**：`lockNames` 不得包含敏感数据，定义见[日志与敏感数据最佳实践](bp_logging.md#日志与敏感数据)。 <!-- LOCK-KEY-SENSITIVE-001 -->
+- **强制 · 主题**：`lockNames` 不得包含敏感数据。 <!-- LOCK-KEY-SENSITIVE-001 -->
 - **强制 · 主题**：等待时间必须有界并按业务 SLA 配置，不得无限等待或在循环中无退避抢锁。 <!-- LOCK-WAIT-BOUND-001 -->
 - **默认 · 主题**：获取锁默认优先立即尝试。 <!-- LOCK-WAIT-IMMEDIATE-001 -->
 - **强制 · 主题**：在等待期限内未获锁时，回调不执行。`Callable<T>` 重载返回 `Optional.empty()`，`ThrowingRunnable` 重载返回 `false`。调用方必须将未获锁转换为明确的可重试、冲突或降级结果。 <!-- LOCK-WAIT-FAILURE-001 -->

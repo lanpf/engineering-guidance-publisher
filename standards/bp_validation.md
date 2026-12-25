@@ -34,7 +34,7 @@
 **诊断消息与 null 防御**
 
 - **默认 · 基础**：技术检查优先提供显式诊断消息；使用默认消息须有具体理由，例如统一封装已提供等价上下文。消息偏好不改变异常语义。 <!-- JAVA-CHECK-ERROR-MESSAGE-001 -->
-- **强制 · 基础**：显式技术诊断消息必须非空白，说明检查对象及违反的约束，不得仅写 `invalid`、`required` 等泛化文案；敏感值保护遵循[日志与敏感数据最佳实践](bp_logging.md#日志与敏感数据)。 <!-- JAVA-CHECK-DIAGNOSTIC-CONTENT-001 -->
+- **强制 · 基础**：显式技术诊断消息必须非空白，说明检查对象及违反的约束，不得仅写 `invalid`、`required` 等泛化文案；诊断消息不得泄露敏感值。 <!-- JAVA-CHECK-DIAGNOSTIC-CONTENT-001 -->
 - **强制 · 基础**：不得主动抛 NPE 或依赖隐式 NPE 完成校验，禁止用 `Objects.requireNonNull` 做参数或状态校验。可预见的 null 必须在解引用或调用拒绝 null 的 API 前按契约拒绝或归一化。 <!-- JAVA-VALIDATION-NPE-001 -->
 
 **Require 与集合检查**
@@ -89,4 +89,4 @@
 - **默认 · 主题**：将 `BaseException` 转为框架响应时优先使用 `Result.failure(exception)` 或 `PageResult.failure(exception)`，避免手工提取错误码和消息。 <!-- JAVA-EXCEPTION-RESULT-001 -->
 - **强制 · 主题**：表达领域规则或领域有效性的守卫抛出对应领域的 `DomainException`，不得使用 `IllegalArgumentException`、`IllegalStateException` 等通用异常替代；领域内部的程序错误或技术性前置条件仍按技术异常处理。 <!-- JAVA-DOMAIN-GUARD-001 -->
 - **强制 · 主题**：每个领域的 `DomainException` 必须提供 `invalidEntityId()` 静态工厂方法，用于领域实体 ID 有效性校验失败；对应 `DOMAIN_ENTITY_ID_INVALID` 的码位仅由[服务错误码最佳实践](bp_error_codes.md#错误码)定义。 <!-- JAVA-DOMAIN-EXCEPTION-FACTORY-001 -->
-- **强制 · 基础**：异常按契约处理、转换或继续传播，不得静默吞掉；日志要求遵循[日志与敏感数据最佳实践](bp_logging.md#日志与敏感数据)。 <!-- JAVA-EXCEPTION-003 -->
+- **强制 · 基础**：异常按契约处理、转换或继续传播，不得静默吞掉；日志要求遵循[日志与审计最佳实践](bp_logging_audit.md#日志与审计)。 <!-- JAVA-EXCEPTION-003 -->

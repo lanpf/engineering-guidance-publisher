@@ -14,6 +14,7 @@
 
 ## Scope 与版本
 
+- **默认 · 基础**：构建和验证优先使用工程已有的语言、构建工具与运行环境。仅为测试或验证引入额外语言或运行环境时，说明现有工具无法满足的需求。 <!-- DEP-BUILD-TOOLCHAIN-001 -->
 - **强制 · 基础**：引入新依赖前必须评估维护活跃度、安全性、许可证和依赖成本。 <!-- DEP-ADMISSION-REVIEW-001 -->
 - **强制 · 基础**：实际使用某库 API 的 module 须直接声明该依赖，并选择对应 scope。 <!-- DEP-MANAGED-DEPENDENCY-DECLARATION-001 -->
 - **强制 · 基础**：已有依赖能满足需求时，不得引入功能重叠的库。 <!-- DEP-OVERLAP-001 -->
@@ -50,7 +51,7 @@
 | --- | --- | --- |
 | `framework-kernel` | — | [显式检查](bp_validation.md#显式检查)、[错误码](bp_error_codes.md#错误码) |
 | `framework-core` | — | [请求与响应契约](bp_layered_service.md#api)、[集合处理](bp_validation.md#显式检查) |
-| `framework-audit` | `framework-starter-audit-actuator` | [方法审计](bp_logging.md#方法审计) |
+| `framework-audit` | `framework-starter-audit`（方法拦截）、`framework-starter-audit-actuator`（Actuator 写入） | [方法审计](bp_logging_audit.md#方法审计) |
 | `framework-domain` | — | [服务分层最佳实践](bp_layered_service.md#层内约定) |
 | `framework-id` | `framework-starter-id-cosid` | [分布式 ID 最佳实践](bp_ids.md#分布式-id) |
 | `framework-lock` | `framework-starter-lock-redis` | [分布式锁最佳实践](bp_lock.md#分布式锁) |

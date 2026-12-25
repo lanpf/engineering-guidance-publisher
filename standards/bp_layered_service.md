@@ -127,7 +127,7 @@ application 的事件发布遵循[分布式消息最佳实践](bp_messaging.md#�
 - **强制 · 主题**：Facade 实现负责对象转换、调用 application 和统一响应包装。 <!-- INTERFACES-FACADE-001 -->
 - **强制 · 主题**：controller 只处理路由、绑定和协议上下文，将 HTTP Request 转换为 API command/query 后调用 Facade。 <!-- INTERFACES-REST-001 -->
 - **强制 · 主题**：应用、客户端、认证会话等 Header 上下文只在 interfaces 解析；API、application 和 domain 不得依赖 Header 绑定机制。 <!-- INTERFACES-HEADER-CONTEXT-001 -->
-- **强制 · 主题**：controller 业务入参使用一个普通可变的 `AppRequest` 子类，支持绑定与上下文回填，并按[校验规则](bp_validation.md#Bean-Validation)启用校验。 <!-- INTERFACES-REST-CONTEXT-001 -->
+- **强制 · 主题**：controller 业务入参使用一个普通可变的 `AppRequest` 子类，支持绑定与上下文回填，并按[校验规则](bp_validation.md#bean-validation)启用校验。 <!-- INTERFACES-REST-CONTEXT-001 -->
 - **强制 · 主题**：按接口需要组合客户端上下文 `ClientContext` 和认证会话上下文 `AuthenticatedSessionContext`。仅需客户端时可继承 `ClientAppRequest`，仅需会话时可继承 `AuthenticatedSessionAppRequest`，两者都需要时可继承 `AuthenticatedSessionClientAppRequest`。 <!-- INTERFACES-REST-CONTEXT-002 -->
 - **强制 · 主题**：不得把业务字段拆成 path/query 参数再附加独立客户端上下文参数。没有业务 body 的接口声明与所需上下文匹配的具体 Request 类型，由统一参数解析器从受保护 Header 构造并校验。 <!-- INTERFACES-REST-CONTEXT-003 -->
 - **强制 · 主题**：网关清除外部声明的可信上下文，按验证结果写入受保护 Header。interfaces 在请求体反序列化后、参数校验前，用受保护 Header 覆盖对应上下文字段。缺失的 Header 也必须将对应字段覆盖为 `null`，不得回退到请求体中的值。业务操作目标使用独立字段，例如用 `targetAppId` 区别于调用方的 `appId`。 <!-- INTERFACES-REST-CONTEXT-004 -->

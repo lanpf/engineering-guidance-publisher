@@ -1,0 +1,320 @@
+{
+  "version": "3.3.3",
+  "previous_version": "3.3.2",
+  "baseline": "39c068ba6714af7b073555b1608e0290600a7f5b",
+  "status": "released",
+  "date": "2026-12-25",
+  "added": [
+    {
+      "id": "DEP-BUILD-TOOLCHAIN-001",
+      "text": "Prefer the project's existing languages, build tools and runtimes for builds and verification. When adding a language or runtime solely for testing or verification, document which need the existing tools cannot meet.",
+      "enforcement": "default",
+      "priority": "baseline",
+      "skill": "develop-service",
+      "reference": "dependency-rules.md",
+      "source": "standards/bp_dependencies.md#Scope 与版本"
+    },
+    {
+      "id": "LOG-AUDIT-DIAGNOSTIC-001",
+      "text": "Rate-limit or aggregate recurring audit failure diagnostics as operational logs. Retain stage, category, window and count. Avoid unnecessary asynchronous log submissions per failure. Never throttle mandatory audit records.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging_audit.md#方法审计"
+    },
+    {
+      "id": "LOG-AUDIT-POLICY-001",
+      "text": "Specify the audit failure policy by operation risk. Best-effort auditing permits execution despite audit failure and preserves the original outcome. Mandatory auditing requires confirmed safeguards before execution or must reject the operation. Neither policy bypasses authentication or authorization.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging_audit.md#方法审计"
+    }
+  ],
+  "changed": [
+    {
+      "before": {
+        "id": "JAVA-CHECK-DIAGNOSTIC-CONTENT-001",
+        "text": "Explicit technical diagnostic messages must be nonblank and identify the checked object and violated constraint, rather than generic text such as invalid or required. Protect sensitive values under the logging rules.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "JAVA-CHECK-DIAGNOSTIC-CONTENT-001",
+        "text": "Explicit technical diagnostic messages must be nonblank and identify the checked object and violated constraint, rather than generic text such as invalid or required. Do not expose sensitive values in diagnostics.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "validation.md",
+      "source": "standards/bp_validation.md#显式检查"
+    },
+    {
+      "before": {
+        "id": "JOB-LOG-CONTEXT-001",
+        "text": "Log job name, executor, shard, batch, processed count, and outcome; follow logging rules for sensitive data.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "JOB-LOG-CONTEXT-001",
+        "text": "Log job name, executor, shard, batch, processed count, and outcome; follow severity and rate-limiting rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-compensation",
+      "reference": "business-compensation.md",
+      "source": "standards/bp_compensation.md#业务补偿与兜底"
+    },
+    {
+      "before": {
+        "id": "LOCK-KEY-SENSITIVE-001",
+        "text": "Lock key segments contain no sensitive data under the logging definition.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "LOCK-KEY-SENSITIVE-001",
+        "text": "Lock key segments contain no sensitive data.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-distributed",
+      "reference": "distributed-lock.md",
+      "source": "standards/bp_lock.md#分布式锁"
+    },
+    {
+      "before": {
+        "id": "LOG-AUDIT-COMPLETENESS-001",
+        "text": "Explicit per-event audit records must use a controlled audit channel without sampling or loss.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "LOG-AUDIT-COMPLETENESS-001",
+        "text": "Retain each mandatory audit event on a controlled channel without sampling, aggregation in place of records, or silent loss. Explicit best-effort auditing allows observable degradation. Diagnostic logs never count as audit records.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging_audit.md#日志与审计"
+    },
+    {
+      "before": {
+        "id": "LOG-AUDIT-FIELDS-001",
+        "text": "For methods requiring per-call audit, create one record at completion with trusted actor, time, resource type, action and outcome. Extract only declared necessary fields and protect sensitive values. Exclude complete requests, responses, internal diagnostics and stack traces.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "LOG-AUDIT-FIELDS-001",
+        "text": "For methods requiring per-call audit, create one record at completion with trusted actor, time, resource type, action and outcome. Extract only declared necessary fields. Exclude complete requests, responses, internal diagnostics and stack traces.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging_audit.md#方法审计"
+    },
+    {
+      "before": {
+        "id": "LOG-AUDIT-SNAPSHOT-001",
+        "text": "Capture inputs before invocation and outputs on normal return according to outcome. Freeze nested containers and mutable values at extraction time. Use the same pre-call input snapshot for success and failure.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "LOG-AUDIT-SNAPSHOT-001",
+        "text": "Capture input before invocation and output by outcome on normal return. Freeze nested mutable values at extraction using immutable data, protected deep copies or serialization. Retain no mutable business references. Use the same pre-call snapshot for success and failure. Apply the audit policy on snapshot failure and never record distorted data.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging_audit.md#方法审计"
+    },
+    {
+      "before": {
+        "id": "LOG-AUDIT-WRITE-001",
+        "text": "`AuditRecorder.record` returns normally only on confirmation per the writer contract and throws on failure. Handle write failures separately without changing the audited outcome or substituting ordinary logs for audit records.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "LOG-AUDIT-WRITE-001",
+        "text": "`AuditRecorder.record` returns normally only on confirmation per the writer contract. Throw on failure and handle it separately. Preserve the outcome under best-effort auditing. Mandatory auditing requires safeguards appropriate to side effects. Never report a completed operation as unexecuted.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging_audit.md#方法审计"
+    },
+    {
+      "before": {
+        "id": "LOG-BUSINESS-CONTEXT-001",
+        "text": "Include locatable business context such as use-case/job name, sanitized business key, and scene or shard identifier.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "after": {
+        "id": "LOG-BUSINESS-CONTEXT-001",
+        "text": "Include locatable business context such as use-case/job name, business key, and scene or shard identifier.",
+        "enforcement": "required",
+        "priority": "baseline"
+      },
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging_audit.md#日志与审计"
+    },
+    {
+      "before": {
+        "id": "LOG-EXCEPTION-DIAGNOSTIC-001",
+        "text": "Choose severity by impact. `BizException` alone does not warrant ERROR. `TechException.getMessage()` may contain internal diagnostics. Log only necessary sanitized diagnostics and traces in controlled logs. Follow the public exception response rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "LOG-EXCEPTION-DIAGNOSTIC-001",
+        "text": "Choose severity by impact. `BizException` alone does not warrant ERROR. `TechException.getMessage()` may contain internal diagnostics. Log only necessary diagnostics and traces in controlled logs. Follow the public exception response rules.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging_audit.md#异常诊断"
+    },
+    {
+      "before": {
+        "id": "TEST-LOG-PRODUCTION-CONFIG-001",
+        "text": "In the smoke-test phase, prove that production logging emits no DEBUG records and exposes no plain-text sensitive data at any level.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "after": {
+        "id": "TEST-LOG-PRODUCTION-CONFIG-001",
+        "text": "In the smoke-test phase, prove that production logging emits no DEBUG records.",
+        "enforcement": "required",
+        "priority": "topic"
+      },
+      "skill": "test-integration",
+      "reference": "logging-verification.md",
+      "source": "standards/bp_logging_audit.md#验证"
+    }
+  ],
+  "retired": [
+    {
+      "id": "SENSITIVE-CENTRAL-MASK-001",
+      "text": "Correlate sensitive business keys only through centralized masking or irreversible digests; do not scatter such implementations in business code.",
+      "enforcement": "required",
+      "priority": "baseline",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#日志与敏感数据"
+    },
+    {
+      "id": "SENSITIVE-DATA-001",
+      "text": "Sensitive data means passwords, tokens, keys, certificates, government IDs, phone numbers, bank-card numbers, biometrics, precise addresses, and similar personal data, plus complete request or response payloads.",
+      "enforcement": "required",
+      "priority": "baseline",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#日志与敏感数据"
+    },
+    {
+      "id": "SENSITIVE-MASK-001",
+      "text": "When a log must reference a sensitive business key, use the centrally implemented masking or irreversible digest; do not scatter masking logic across business code, keep the data type recognizable while masking the value itself (for example a phone number as `138****1234`), and keep one consistent mask format per sensitive type.",
+      "enforcement": "required",
+      "priority": "baseline",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#日志与敏感数据"
+    },
+    {
+      "id": "SENSITIVE-PLAINTEXT-001",
+      "text": "Keep sensitive plaintext out of all logs, including messages, arguments, MDC, exception messages, stack traces and cause chains.",
+      "enforcement": "required",
+      "priority": "baseline",
+      "skill": "develop-service",
+      "reference": "logging.md",
+      "source": "standards/bp_logging.md#日志与敏感数据"
+    },
+    {
+      "id": "TEST-LOG-MASKING-001",
+      "text": "In the smoke-test phase, exercise the centralized masking implementation for every supported sensitive-data type and verify its output format.",
+      "enforcement": "required",
+      "priority": "topic",
+      "skill": "test-integration",
+      "reference": "logging-verification.md",
+      "source": "standards/bp_logging.md#验证"
+    }
+  ],
+  "consumer_changes": [
+    {
+      "skill": "develop-service",
+      "classification": "code-conformance-affecting",
+      "added": [
+        "DEP-BUILD-TOOLCHAIN-001",
+        "LOG-AUDIT-DIAGNOSTIC-001",
+        "LOG-AUDIT-POLICY-001"
+      ],
+      "changed": [
+        "JAVA-CHECK-DIAGNOSTIC-CONTENT-001",
+        "LOG-AUDIT-COMPLETENESS-001",
+        "LOG-AUDIT-FIELDS-001",
+        "LOG-AUDIT-SNAPSHOT-001",
+        "LOG-AUDIT-WRITE-001",
+        "LOG-BUSINESS-CONTEXT-001",
+        "LOG-EXCEPTION-DIAGNOSTIC-001"
+      ],
+      "retired": [
+        "SENSITIVE-CENTRAL-MASK-001",
+        "SENSITIVE-DATA-001",
+        "SENSITIVE-MASK-001",
+        "SENSITIVE-PLAINTEXT-001"
+      ],
+      "non_rule_changes": [
+        "Retitle logging sections and move logging sources to standards/bp_logging_audit.md."
+      ]
+    },
+    {
+      "skill": "develop-distributed",
+      "classification": "code-conformance-affecting",
+      "added": [],
+      "changed": [
+        "LOCK-KEY-SENSITIVE-001"
+      ],
+      "retired": [],
+      "non_rule_changes": []
+    },
+    {
+      "skill": "develop-compensation",
+      "classification": "code-conformance-affecting",
+      "added": [],
+      "changed": [
+        "JOB-LOG-CONTEXT-001"
+      ],
+      "retired": [],
+      "non_rule_changes": []
+    },
+    {
+      "skill": "test-integration",
+      "classification": "code-conformance-affecting",
+      "added": [],
+      "changed": [
+        "TEST-LOG-PRODUCTION-CONFIG-001"
+      ],
+      "retired": [
+        "TEST-LOG-MASKING-001"
+      ],
+      "non_rule_changes": [
+        "Retitle logging sections and move logging sources to standards/bp_logging_audit.md."
+      ]
+    }
+  ],
+  "blueprint_changes": [],
+  "scope_changes": []
+}

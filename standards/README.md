@@ -36,7 +36,7 @@
 | [bp_docs.md](bp_docs.md) | README、SCOPE、DOMAIN、PROTOCOL、TECH 的职责，领域流程图与生命周期，跨服务契约归属 |
 | [bp_dependencies.md](bp_dependencies.md) | Maven 依赖、module 边界、版本管理、服务技术基线 |
 | [bp_persistence.md](bp_persistence.md) | 持久化边界、数据模型、并发写与事务、唯一约束异常、查询与性能 |
-| [bp_logging.md](bp_logging.md) | 日志级别、日志内容、链路上下文、敏感数据定义与脱敏 |
+| [bp_logging_audit.md](bp_logging_audit.md) | 日志级别、日志内容、链路上下文、异常诊断与方法审计 |
 | [bp_error_codes.md](bp_error_codes.md) | 错误码命名空间、结构、码段分配、枚举与模板、发布稳定性 |
 | [bp_unit_testing.md](bp_unit_testing.md) | 单元测试与模块契约测试；开发阶段优先快速测试 |
 | [bp_integration.md](bp_integration.md) | 集成测试；针对性回归与冒烟验证 |
@@ -47,4 +47,4 @@
 
 ## 依赖方向
 
-主题文档之间的约束引用自底向上：`bp_java` / `bp_common_tools` / `bp_dependencies` / `bp_naming` 是基础，`bp_validation` 同时包含基础校验规则与分层服务校验主题；`bp_layered_service` 定义 module、包结构与装配，`bp_resource_naming` 定义资源键运行时边界；`bp_service_calls` 定义同步服务调用的契约与适配边界；`bp_docs` 定义项目文档集合与边界；`bp_persistence`、`bp_logging`、`bp_error_codes`、`bp_ids` / `bp_lock` / `bp_messaging`、`bp_compensation` 在其上定义领域与技术主题，并回引基础文档。`bp_unit_testing` 与 `bp_integration` 按验证边界拆分。开发阶段优先快速反馈，涉及真实依赖语义时随变更做针对性集成回归，冒烟验证关键路径与环境。
+主题文档之间的约束引用自底向上：`bp_java` / `bp_common_tools` / `bp_dependencies` / `bp_naming` 是基础，`bp_validation` 同时包含基础校验规则与分层服务校验主题；`bp_layered_service` 定义 module、包结构与装配，`bp_resource_naming` 定义资源键运行时边界；`bp_service_calls` 定义同步服务调用的契约与适配边界；`bp_docs` 定义项目文档集合与边界；`bp_persistence`、`bp_logging_audit`、`bp_error_codes`、`bp_ids` / `bp_lock` / `bp_messaging`、`bp_compensation` 在其上定义领域与技术主题，并回引基础文档。`bp_unit_testing` 与 `bp_integration` 按验证边界拆分。开发阶段优先快速反馈，涉及真实依赖语义时随变更做针对性集成回归，冒烟验证关键路径与环境。
