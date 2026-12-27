@@ -31,7 +31,7 @@ def render_reference(title: str, sections: list[dict[str, Any]]) -> str:
     if len(sections) > 2:
         lines.extend(["## Contents", ""])
         for section in sections:
-            anchor = section["title"].lower().replace(" ", "-")
+            anchor = re.sub(r"[^\w -]", "", section["title"].lower()).replace(" ", "-")
             lines.append(f"- [{section['title']}](#{anchor})")
         lines.append("")
     for section in sections:

@@ -1,8 +1,8 @@
 {
   "name": "engineering-guidance-publisher",
   "source": "https://github.com/lanpf/engineering-guidance-publisher.git",
-  "version": "3.3.3",
-  "artifact_sha256": "94605489ae0199f4350f554e50bd7b8f9d35612f48a080ed88f712d6c16609f7",
+  "version": "3.3.4",
+  "artifact_sha256": "0edafcbc687bccbab438435dcd680c9a4483b03cc5c363730cecec98147b10c6",
   "managed_skills": [
     "update-standards",
     "sync-standards"

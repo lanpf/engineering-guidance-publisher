@@ -1,7 +1,7 @@
 {
   "name": "engineering-guidance-publisher",
   "source": "https://github.com/lanpf/engineering-guidance-publisher.git",
-  "version": "3.3.3",
+  "version": "3.3.4",
   "agents": {
     "rules": [
       {"id": "STD-HIERARCHY-001", "text": "Shared rules apply to every project; service rules additionally apply to service projects, and project-specific authoritative documents may only add or tighten constraints. Preload and recheck baseline rules, but apply conditional rules only when their type or technology is relevant; never introduce unnecessary types, modules, or dependencies solely to satisfy an inapplicable rule.", "enforcement": "required", "priority": "baseline"},
@@ -101,6 +101,19 @@
                 {"id": "JAVA-RECORD-001", "text": "Prefer `record` for data carriers whose state is complete at construction, remains immutable, and does not require inheritance, proxies, or JavaBean setter binding.", "enforcement": "default", "priority": "baseline"},
                 {"id": "JAVA-CLASS-001", "text": "Use an ordinary class when the type requires inheritance, mutable state, framework proxying, JavaBean shape, or complex domain behavior.", "enforcement": "required", "priority": "baseline"},
                 {"id": "JAVA-TYPE-001", "text": "Prefer wrapper types such as `Integer`, `Long`, and `Boolean`; use primitives only for intentional default values, performance characteristics, or explicitly non-null semantics.", "enforcement": "default", "priority": "baseline"}
+              ]
+            },
+            {
+              "title": "Concurrency and shared state",
+              "source": "standards/bp_java.md#并发控制与共享状态",
+              "rules": [
+                {"id": "JAVA-CONCURRENCY-STATE-001", "text": "Define how access to shared mutable state is coordinated. Ensure the required visibility, atomicity and consistency. Prefer immutable objects, immutable snapshots or thread confinement. Never race on ordinary collections or fields or assume an uncoordinated read-modify-write sequence is atomic.", "enforcement": "required", "priority": "baseline"},
+                {"id": "JAVA-CONCURRENCY-INITIALIZATION-001", "text": "Allow synchronization such as `synchronized` for startup registration, one-time or lazy initialization and lifecycle coordination. Publish lazily initialized state safely and avoid repeated locking on frequent reads after initialization.", "enforcement": "default", "priority": "baseline"},
+                {"id": "JAVA-CONCURRENCY-RUNTIME-001", "text": "On high-concurrency paths such as requests, message consumption, event publication, asynchronous callbacks and diagnostics, prefer immutable snapshots, atomics, concurrent collections or isolation by key. Avoid one lock shared by all calls. Document the protected state, granularity, critical section and reason for any shared mutex.", "enforcement": "default", "priority": "baseline"},
+                {"id": "JAVA-CONCURRENCY-CRITICAL-SECTION-001", "text": "Inside a shared in-process mutex at runtime, perform only operations essential to shared state consistency. Never access databases, make network calls, perform file I/O, log, wait for asynchronous results or invoke extensions of unbounded duration while holding the lock. Capture immutable snapshots under the lock and perform notifications, logging and other external actions after releasing it.", "enforcement": "required", "priority": "baseline"},
+                {"id": "JAVA-CONCURRENCY-ATOMICITY-001", "text": "Check atomicity across the entire state transition when using `ConcurrentHashMap`, `AtomicLong`, `LongAdder`, `volatile` or similar mechanisms. Individual operation guarantees do not imply compound atomicity. Preserve consistency contracts for capacity limits, window rotation, related updates, counter resets and task ownership transfers.", "enforcement": "required", "priority": "baseline"},
+                {"id": "JAVA-CONCURRENCY-NONBLOCKING-001", "text": "On threads with a nonblocking contract, including WebFlux and Reactor event loops, do not make blocking remote calls, block while waiting or perform operations subject to sustained lock contention. Isolate unavoidable blocking work on separate resources with explicit capacity limits, timeouts and rejection policies.", "enforcement": "required", "priority": "topic"},
+                {"id": "JAVA-CONCURRENCY-CAS-001", "text": "For CAS, spinning or optimistic retries, assess contention, retry cost, allocations and starvation. Keep external side effects outside repeatable update logic to avoid duplicate effects. Avoid sustained unproductive spinning under contention.", "enforcement": "default", "priority": "topic"}
               ]
             },
             {
@@ -318,12 +331,12 @@
               "title": "Method auditing",
               "source": "standards/bp_logging_audit.md#方法审计",
               "rules": [
-                {"id": "LOG-AUDIT-POLICY-001", "text": "Specify the audit failure policy by operation risk. Best-effort auditing permits execution despite audit failure and preserves the original outcome. Mandatory auditing requires confirmed safeguards before execution or must reject the operation. Neither policy bypasses authentication or authorization.", "enforcement": "required", "priority": "topic"},
+                {"id": "LOG-AUDIT-POLICY-001", "text": "Choose the audit policy by operation risk. BEST_EFFORT permits observable degradation on ordinary audit failures while preserving the outcome. For REQUIRED the application must verify before execution that the business change and audit record can take effect atomically or reject the operation. Choose safeguards matching side effects. Annotations and exception propagation alone cannot guarantee atomicity. Neither policy bypasses authentication or authorization.", "enforcement": "required", "priority": "topic"},
                 {"id": "LOG-AUDIT-FIELDS-001", "text": "For methods requiring per-call audit, create one record at completion with trusted actor, time, resource type, action and outcome. Extract only declared necessary fields. Exclude complete requests, responses, internal diagnostics and stack traces.", "enforcement": "required", "priority": "topic"},
                 {"id": "LOG-AUDIT-SNAPSHOT-001", "text": "Capture input before invocation and output by outcome on normal return. Freeze nested mutable values at extraction using immutable data, protected deep copies or serialization. Retain no mutable business references. Use the same pre-call snapshot for success and failure. Apply the audit policy on snapshot failure and never record distorted data.", "enforcement": "required", "priority": "topic"},
                 {"id": "LOG-AUDIT-OUTCOME-001", "text": "Classify normal returns by contract. With `@Audit`, use `returnFailureWhen` or the adapter default, otherwise treat normal return as success. Apply `onReturnSuccess` or `onReturnFailure` accordingly. On exception record FAILURE, skip return expressions and extract only permitted error details.", "enforcement": "required", "priority": "topic"},
                 {"id": "LOG-AUDIT-DIAGNOSTIC-001", "text": "Rate-limit or aggregate recurring audit failure diagnostics as operational logs. Retain stage, category, window and count. Avoid unnecessary asynchronous log submissions per failure. Never throttle mandatory audit records.", "enforcement": "required", "priority": "topic"},
-                {"id": "LOG-AUDIT-WRITE-001", "text": "`AuditRecorder.record` returns normally only on confirmation per the writer contract. Throw on failure and handle it separately. Preserve the outcome under best-effort auditing. Mandatory auditing requires safeguards appropriate to side effects. Never report a completed operation as unexecuted.", "enforcement": "required", "priority": "topic"}
+                {"id": "LOG-AUDIT-WRITE-001", "text": "`AuditRecorder.record` returns normally only on contractual confirmation and throws on failure. The framework reports failures. For best effort preserve the original result and isolate writer faults in the application. For mandatory auditing block on preparation failure and propagate later failures to the application consistency boundary. Preserve any original business exception and attach the audit failure. Never report an effective operation as unexecuted.", "enforcement": "required", "priority": "topic"}
               ]
             }
           ]
@@ -839,6 +852,14 @@
               ]
             },
             {
+              "title": "Concurrency testing",
+              "source": "standards/bp_unit_testing.md#并发测试",
+              "rules": [
+                {"id": "TEST-CONCURRENCY-001", "text": "When adding or changing shared state or concurrency controls, test contention, repeated execution, visibility, failure recovery and resource release as applicable to the contract. For rate limiting, aggregation, window rotation, capacity limits and shutdown draining, verify admissions against the configured policy, count conservation, window boundaries, capacity bounds and no lost or duplicated work during concurrent shutdown as applicable.", "enforcement": "required", "priority": "topic"},
+                {"id": "TEST-CONCURRENCY-COORDINATION-001", "text": "Prefer `CountDownLatch`, `CyclicBarrier`, `Phaser` or similar coordination to control test order and an injectable time source for windows and expiration boundaries. Avoid inferring thread state from fixed `Thread.sleep()` delays. Bound waits and release executors and other resources even when assertions fail.", "enforcement": "default", "priority": "topic"}
+              ]
+            },
+            {
               "title": "Public contract regression",
               "source": "standards/bp_unit_testing.md#公共契约回归",
               "rules": [
@@ -1084,6 +1105,7 @@
               "title": "Real adapters and cross-module contracts",
               "source": "standards/bp_integration.md#真实适配器与跨模块契约",
               "rules": [
+                {"id": "TEST-AUDIT-ATOMICITY-001", "text": "Applications using mandatory auditing must exercise the real entry point for success, audit preparation failure, audit write failure and business failure. Independently check final persisted business and audit state after completion for atomicity and the failed-attempt retention contract. Mock counts or propagated exceptions alone are insufficient.", "enforcement": "required", "priority": "topic"},
                 {"id": "TEST-INTEGRATION-BOUNDARY-001", "text": "When correctness depends on wiring, proxy interception, transactions or middleware, exercise the actual affected entry point and implementation. Assert visible results and side effects. Direct target calls or mocks of the adapter under test cannot prove boundary behavior.", "enforcement": "required", "priority": "topic"},
                 {"id": "TEST-INTEGRATION-PARITY-001", "text": "For multiple adapters of one contract, reuse inputs and expectations across affected adapters. Verify protocol-specific behavior separately.", "enforcement": "default", "priority": "topic"}
               ]

@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from engineering_guidance.catalog import ProjectLayout, load_catalog, project_root
-from engineering_guidance.render import artifact_digest, build
+from engineering_guidance.render import artifact_digest, build, render_reference
 from engineering_guidance.sync import (
     LOCK_PATH,
     PUBLISHER_LOCK_PATH,
@@ -104,6 +104,68 @@ class EngineeringGuidancePublisherTest(unittest.TestCase):
                     f"duplicate standard bullet in {owners.get(rule)} and {standard}",
                 )
                 owners[rule] = standard
+
+    def test_concurrency_rules_have_stable_classification_and_ownership(self) -> None:
+        expected = {
+            "JAVA-CONCURRENCY-STATE-001": ("required", "baseline"),
+            "JAVA-CONCURRENCY-INITIALIZATION-001": ("default", "baseline"),
+            "JAVA-CONCURRENCY-RUNTIME-001": ("default", "baseline"),
+            "JAVA-CONCURRENCY-CRITICAL-SECTION-001": ("required", "baseline"),
+            "JAVA-CONCURRENCY-ATOMICITY-001": ("required", "baseline"),
+            "JAVA-CONCURRENCY-NONBLOCKING-001": ("required", "topic"),
+            "JAVA-CONCURRENCY-CAS-001": ("default", "topic"),
+            "TEST-CONCURRENCY-001": ("required", "topic"),
+            "TEST-CONCURRENCY-COORDINATION-001": ("default", "topic"),
+        }
+        found = {}
+        for skill in self.catalog["skills"]:
+            for reference in skill["references"]:
+                for section in reference["sections"]:
+                    for rule in section["rules"]:
+                        identifier = rule["id"]
+                        if identifier not in expected:
+                            continue
+                        with self.subTest(rule=identifier):
+                            self.assertNotIn(identifier, found)
+                            self.assertEqual("develop-service", skill["name"])
+                            if identifier.startswith("JAVA-"):
+                                self.assertEqual("java-language.md", reference["file"])
+                                self.assertEqual("standards/bp_java.md#并发控制与共享状态", section["source"])
+                            else:
+                                self.assertEqual("unit-testing.md", reference["file"])
+                                self.assertEqual("standards/bp_unit_testing.md#并发测试", section["source"])
+                            found[identifier] = (rule["enforcement"], rule["priority"])
+        self.assertEqual(expected, found)
+
+    def test_consumer_receives_concurrency_sections_and_contents_links(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            synchronize(self.layout, self.catalog, target)
+            references = target / ".agents" / "skills" / "develop-service" / "references"
+            for filename, title, prefix, count in (
+                ("java-language.md", "Concurrency and shared state", "JAVA-CONCURRENCY-", 7),
+                ("unit-testing.md", "Concurrency testing", "TEST-CONCURRENCY-", 2),
+            ):
+                with self.subTest(reference=filename):
+                    content = (references / filename).read_text(encoding="utf-8")
+                    anchor = title.lower().replace(" ", "-")
+                    self.assertIn(f"[{title}](#{anchor})", content)
+                    section = content.split(f"## {title}\n", 1)[1].split("\n## ", 1)[0]
+                    self.assertEqual(count, section.count(prefix))
+                    self.assertEqual(count, content.count(prefix))
+
+    def test_reference_contents_use_heading_anchors_without_punctuation(self) -> None:
+        titles = [
+            "Boundary, concurrency, and transactions",
+            "Structure, documentation, and observation",
+            "Cross-module contracts",
+        ]
+        content = render_reference("Rules", [{"title": title, "rules": []} for title in titles])
+        self.assertIn("[Boundary, concurrency, and transactions](#boundary-concurrency-and-transactions)", content)
+        self.assertIn("[Structure, documentation, and observation](#structure-documentation-and-observation)", content)
+        self.assertIn("[Cross-module contracts](#cross-module-contracts)", content)
+        for title in titles:
+            self.assertIn(f"## {title}\n", content)
 
     def test_build_is_deterministic_and_complete(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
